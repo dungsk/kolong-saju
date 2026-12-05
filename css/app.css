@@ -57,6 +57,12 @@
 .areas dt{font-family:var(--display);color:var(--navy)}
 .areas dd{margin:0;font-size:.93rem;line-height:1.5}
 
+/* 궁합: the score is the one big thing on this card */
+.match .score{display:flex;align-items:baseline;gap:4px;margin:4px 0 2px;color:var(--seal)}
+.match .score b{font-family:var(--display);font-weight:400;font-size:3.4rem;line-height:1}
+.match .score span{font-family:var(--display);font-size:1.2rem}
+#matchPick .person{font-size:.88rem}
+
 /* the life graph: one bar per ten years */
 .life{list-style:none;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;align-items:end;height:150px;margin:8px 0 6px;padding:0}
 .life li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}

@@ -181,3 +181,54 @@ export function readLuck(P, birth, sex, now) {
   }
   return { today: readToday(P, yong, now), month: readPeriod(P, np.month, yong, 'month'), year: readPeriod(P, np.year, yong, 'year'), dae };
 }
+
+/* ---------- 궁합 (two charts side by side) ---------- */
+// Score is for fun and never scary: 45..98. Each part adds or takes a few points and leaves a reason.
+const COMPAT_POINTS = { stemHap: 12, stemChung: -6, dayHap: 10, daySam: 6, dayChung: -7, dayHyung: -4, dayHae: -3, zodiacHap: 5, zodiacSam: 4, zodiacChung: -4 };
+const supply = (need, count) => (count[need] >= 2 ? 6 : count[need] === 1 ? 3 : 0);
+export function compatScore(A, B) {
+  const a = A.day, b = B.day, parts = [];
+  const add = (key, why) => parts.push({ key, points: COMPAT_POINTS[key], why });
+  const sl = C.stemLinks(a.stem, b.stem);
+  if (sl.includes('합')) add('stemHap', '일간이 서로 합');
+  if (sl.includes('충')) add('stemChung', '일간이 서로 충');
+  const dl = C.branchLinks(a.branch, b.branch);
+  if (dl.includes('육합')) add('dayHap', '일지 육합'); else if (dl.includes('삼합')) add('daySam', '일지 삼합');
+  if (dl.includes('충')) add('dayChung', '일지 충');
+  if (dl.includes('형')) add('dayHyung', '일지 형');
+  if (dl.includes('해')) add('dayHae', '일지 해');
+  const zl = C.branchLinks(A.year.branch, B.year.branch);
+  if (zl.includes('육합')) add('zodiacHap', '띠 육합'); else if (zl.includes('삼합')) add('zodiacSam', '띠 삼합');
+  if (zl.includes('충')) add('zodiacChung', '띠 충');
+  const ya = C.strength(A).yong, yb = C.strength(B).yong;
+  const ab = supply(ya, C.elementCount(B)), ba = supply(yb, C.elementCount(A));
+  if (ab) parts.push({ key: 'supplyA', points: ab, why: `상대가 내게 필요한 ${C.ELEMENTS[ya]} 기운을 가짐` });
+  if (ba) parts.push({ key: 'supplyB', points: ba, why: `내가 상대에게 필요한 ${C.ELEMENTS[yb]} 기운을 가짐` });
+  const score = Math.max(45, Math.min(98, 62 + parts.reduce((s, p) => s + p.points, 0)));
+  return { score, parts, godAB: C.tenGod(a.stem, b.stem), godBA: C.tenGod(b.stem, a.stem), dayLinks: dl, zodiacLinks: zl, stemLinks: sl, ya, yb, ab, ba };
+}
+// names: display names ('나', '지수' ...). Returns the card: title, lines, good, care, detail
+export function readCompat(A, B, nameA, nameB) {
+  const s = compatScore(A, B), band = T.COMPAT_BAND.find(x => s.score >= x.min);
+  const good = [], care = [];
+  if (s.stemLinks.includes('합')) good.push(T.COMPAT_LINK.stemHap);
+  if (s.stemLinks.includes('충')) care.push(T.COMPAT_LINK.stemChung);
+  for (const k of ['육합', '삼합']) if (s.dayLinks.includes(k)) { good.push(T.COMPAT_LINK[k === '육합' ? 'dayHap' : 'daySam']); break; }
+  for (const k of ['충', '형', '해']) if (s.dayLinks.includes(k)) care.push(T.COMPAT_LINK['day' + k]);
+  if (s.zodiacLinks.includes('육합') || s.zodiacLinks.includes('삼합')) good.push(T.COMPAT_LINK.zodiacGood);
+  if (s.zodiacLinks.includes('충')) care.push(T.COMPAT_LINK.zodiacChung);
+  const subj = n => (n === '나' ? '내가' : josa(n, '이', '가'));
+  if (s.ab) good.push(`${subj(nameB)} ${nameA}한테 모자란 ${C.ELEMENTS[s.ya]} 기운을 채워 줘.`);
+  if (s.ba) good.push(`${subj(nameA)} ${nameB}한테 모자란 ${C.ELEMENTS[s.yb]} 기운을 채워 줘.`);
+  if (!good.length) good.push(T.COMPAT_LINK.plainGood);
+  if (!care.length) care.push(T.COMPAT_LINK.plainCare);
+  return {
+    score: s.score, title: band.title, say: band.say,
+    lines: [`${nameA}한테 ${josa(nameB, '은', '는')} ${T.COMPAT_GOD[s.godAB]}`, `${nameB}한테 ${josa(nameA, '은', '는')} ${T.COMPAT_GOD[s.godBA]}`],
+    good, care, tip: T.COMPAT_TIP[s.godAB >> 1],
+    detail: [`일간 ${C.STEMS[A.day.stem]} / ${C.STEMS[B.day.stem]}: 서로 ${C.TEN_GODS[s.godAB]}, ${C.TEN_GODS[s.godBA]}`,
+      `일지 ${C.BRANCHES[A.day.branch]} / ${C.BRANCHES[B.day.branch]}${s.dayLinks.length ? ': ' + s.dayLinks.join(', ') : ''}`,
+      `띠 ${C.ZODIAC[A.year.branch]} / ${C.ZODIAC[B.year.branch]}${s.zodiacLinks.length ? ': ' + s.zodiacLinks.join(', ') : ''}`,
+      ...s.parts.map(p => `${p.why} (${p.points > 0 ? '+' : ''}${p.points})`), '기본 62점에서 더하고 빼요. 재미로 보는 점수예요.'],
+  };
+}

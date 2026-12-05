@@ -1,4 +1,4 @@
-// The 사주 screen: up to 3 people, two tabs (운세 / 나는 어떤 사람). Readings come from reading.js; this file only draws.
+// The 사주 screen: up to 3 people, three tabs (운세 / 나는 어떤 사람 / 궁합). Readings come from reading.js; this file only draws.
 // Birth data stays on this device (and in your own Drive after a login).
 import { SP } from './config.js';
 import { get, put, remove } from './store.js';
@@ -10,7 +10,7 @@ import { reward } from './bones.js';
 
 const KEYS = ['me', 'p2', 'p3'];
 const CUR = 'kolong-saju-cur';
-export const view = { editing: null, tab: 'luck' }; // editing: profile key being edited, or null
+export const view = { editing: null, tab: 'luck', partner: null }; // editing: profile key being edited, or null
 const curKey = () => { const k = localStorage.getItem(CUR); return k && get('profiles', k) ? k : 'me'; };
 const people = () => KEYS.filter(k => get('profiles', k));
 
@@ -162,6 +162,34 @@ function drawChart(P, count, birthLine) {
     details(ch.filter(c => !c.empty).map(c => `${c.label}주 ${C.STEMS[c.stem]}${C.BRANCHES[c.branch]}: 12운성 ${c.stage}, 지장간 ${c.hidden}`)));
 }
 
+/* ---------- 궁합 tab ---------- */
+const nameOf = k => get('profiles', k).name || (k === 'me' ? '나' : '이 사람');
+function drawMatch(key, P) {
+  const others = people().filter(k => k !== key);
+  if (!others.length) {
+    $('matchPick').replaceChildren();
+    $('matchCard').replaceChildren(el('h3', {}, '누구랑 볼까?'),
+      el('p', {}, '궁합을 보려면 한 사람이 더 있어야 해. 가족이나 친구, 연인의 생일을 넣어 줘.'),
+      el('button', { type: 'button', className: 'btn small', onclick: () => { view.editing = KEYS.find(k => !get('profiles', k)); render(); } }, '+ 함께 볼 사람'));
+    return;
+  }
+  if (!others.includes(view.partner)) view.partner = others[0];
+  $('matchPick').replaceChildren(...others.map(k => el('button', { type: 'button', className: 'person', 'aria-pressed': String(k === view.partner),
+    onclick: () => { view.partner = k; render(); } }, `${nameOf(key)} + ${nameOf(k)}`)));
+  const B = C.saju(R.birthOf(get('profiles', view.partner))), c = R.readCompat(P, B, nameOf(key), nameOf(view.partner));
+  $('matchCard').replaceChildren(
+    el('p', { className: 'kicker' }, `${R.josa(nameOf(key), '과', '와')} ${nameOf(view.partner)}의 궁합`),
+    el('div', { className: 'score' }, el('b', {}, String(c.score)), el('span', {}, '점')),
+    el('h3', {}, c.title),
+    el('p', { className: 'big' }, c.say),
+    ...lines(c.lines),
+    el('div', { className: 'twin' },
+      el('div', { className: 'good' }, el('h4', {}, '잘 맞는 점'), ...lines(c.good)),
+      el('div', { className: 'care' }, el('h4', {}, '조심할 일'), ...lines(c.care))),
+    el('p', { className: 'tryline' }, el('b', {}, '둘이 해 볼 것'), c.tip),
+    details(c.detail));
+}
+
 /* ---------- render ---------- */
 export function render() {
   const editing = view.editing || (!get('profiles', 'me') ? 'me' : null);
@@ -182,7 +210,8 @@ export function render() {
   const P = C.saju(b), who = p.name ? `${p.name}, ` : '';
   drawPeople();
   pressSeg('tabs', view.tab);
-  $('luckTab').hidden = view.tab !== 'luck'; $('meTab').hidden = view.tab !== 'me';
+  $('luckTab').hidden = view.tab !== 'luck'; $('meTab').hidden = view.tab !== 'me'; $('matchTab').hidden = view.tab !== 'match';
+  drawMatch(key, P);
 
   const luck = R.readLuck(P, b, p.sex, new Date());
   drawToday(luck.today, who);

@@ -58,7 +58,7 @@
 
     <div id="result" hidden>
       <div class="people" id="people"></div>
-      <div class="seg tabs" id="tabs" role="group" aria-label="보기"><button type="button" data-v="luck">운세</button><button type="button" data-v="me">나는 어떤 사람</button></div>
+      <div class="seg tabs" id="tabs" role="group" aria-label="보기"><button type="button" data-v="luck">운세</button><button type="button" data-v="me">나는 어떤 사람</button><button type="button" data-v="match">궁합</button></div>
 
       <div id="luckTab">
         <article class="card today" id="todayCard"></article>
@@ -69,6 +69,11 @@
           <ul id="lockedList"></ul>
           <p class="muted">아직 준비 중이에요.</p>
         </div>
+      </div>
+
+      <div id="matchTab" hidden>
+        <div class="people" id="matchPick" aria-label="누구랑 볼까"></div>
+        <article class="card match" id="matchCard"></article>
       </div>
 
       <div id="meTab" hidden>
