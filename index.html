@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>코롱이 사주</title>
 <meta name="description" content="코롱이가 봐 주는 오늘의 운세와 사주">
-<meta name="theme-color" content="#f7ecdc">
+<meta name="theme-color" content="#e9edf4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="코롱이 타임시트">
+<meta name="apple-mobile-web-app-title" content="코롱이 사주">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/app.css">
 <script type="module" src="js/app.js"></script>
@@ -35,44 +35,51 @@
     <div class="hello" aria-hidden="true"><img id="sajuBuddy" alt=""><p class="say" id="sajuSay"></p></div>
 
     <div class="card" id="formCard" hidden>
-      <h3>태어난 날</h3>
+      <h3 id="formTitle">내 생일</h3>
       <div class="fields">
         <label>부를 이름 (선택)<input id="nameIn" maxlength="12" autocomplete="off" placeholder="예: 코롱이 친구"></label>
-        <label>생년월일 (양력)<input id="dateIn" type="date" min="1900-01-01"></label>
+        <div class="seg" id="calSeg" role="group" aria-label="달력"><button type="button" data-v="solar">양력</button><button type="button" data-v="lunar">음력</button></div>
+        <label id="solarBox">생년월일 (양력)<input id="dateIn" type="date" min="1900-01-01"></label>
+        <div id="lunarBox" hidden>
+          <div class="three">
+            <label>음력 년<input id="lyIn" type="number" inputmode="numeric" min="1900" max="2049" placeholder="1990"></label>
+            <label>월<input id="lmIn" type="number" inputmode="numeric" min="1" max="12" placeholder="5"></label>
+            <label>일<input id="ldIn" type="number" inputmode="numeric" min="1" max="30" placeholder="21"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="leapIn"> 윤달이에요</label>
+        </div>
         <div class="two">
           <label>태어난 시각<input id="timeIn" type="time"></label>
           <label class="check"><input type="checkbox" id="noTime"> 시각 모름</label>
         </div>
+        <span class="label">성별 (10년 흐름인 대운에 써요)</span>
+        <div class="seg" id="sexSeg" role="group" aria-label="성별"><button type="button" data-v="f">여자</button><button type="button" data-v="m">남자</button><button type="button" data-v="">안 적을래요</button></div>
+        <label class="check"><input type="checkbox" id="fixIn"> 서울 기준 시각으로 30분 당겨서 보기</label>
       </div>
-      <p class="muted">생년월일은 이 기기와 내 구글 드라이브에만 저장돼요. 음력 생일은 다음 판에서 받을게요.</p>
-      <div class="row end"><button class="btn plain small" id="cancelBtn" type="button">취소</button><button class="btn" id="saveBtn" type="button">사주 보기</button></div>
+      <p class="muted">한국 표준시는 서울보다 30분쯤 빨라요. 이 보정을 쓰는 만세력도 있고 안 쓰는 곳도 있어요. 밤 11시~자정 사이 출생은 그날로 봐요. 생일은 이 기기와 내 구글 드라이브에만 저장돼요.</p>
+      <div class="row end"><button class="btn plain small" id="delBtn" type="button" hidden>이 사람 지우기</button><button class="btn plain small" id="cancelBtn" type="button">취소</button><button class="btn" id="saveBtn" type="button">사주 보기</button></div>
     </div>
 
     <div id="result" hidden>
-      <div class="card today">
-        <h3 id="todayTitle"></h3>
-        <p class="rel" id="todayRel"></p>
-        <p class="big" id="todaySay"></p>
-        <div class="todayrow"><span>오늘 해 볼 것</span><b id="todayTip"></b></div>
-        <div class="todayrow"><span>오늘의 색</span><b class="colorchip" id="todayColor"></b></div>
+      <div class="people" id="people"></div>
+      <div class="seg tabs" id="tabs" role="group" aria-label="보기"><button type="button" data-v="luck">운세</button><button type="button" data-v="me">나는 어떤 사람</button></div>
+
+      <div id="luckTab">
+        <article class="card today" id="todayCard"></article>
+        <section class="card" id="daeCard"></section>
+        <div id="periods"></div>
+        <div class="card locked">
+          <h3>더 보기 <span class="soon">유료 예정</span></h3>
+          <ul id="lockedList"></ul>
+          <p class="muted">아직 준비 중이에요.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>내 사주 네 기둥</h3>
-        <p class="muted" id="who"></p>
-        <div class="pillars" id="pillars"></div>
-        <h3 class="sub">오행</h3>
-        <div id="elements"></div>
-        <div class="notes" id="elementNotes"></div>
+
+      <div id="meTab" hidden>
+        <section class="card eight" id="chartCard" aria-label="내 사주 여덟 글자"></section>
+        <div id="meCards"></div>
       </div>
-      <div class="card">
-        <h3 id="dmTitle"></h3>
-        <p id="dmSay"></p>
-      </div>
-      <div class="card locked">
-        <h3>더 보기 <span class="soon">유료 예정</span></h3>
-        <ul><li>둘이 보는 궁합</li><li>올해 운세</li><li>달마다 운세</li><li>자세한 풀이</li></ul>
-        <p class="muted">아직 준비 중이에요. 열리면 여기서 알려 줄게요.</p>
-      </div>
+
       <p class="muted center" id="disclaimer"></p>
       <div class="row center"><button class="btn plain small" id="editBtn" type="button">생일 고치기</button></div>
     </div>

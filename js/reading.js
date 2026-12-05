@@ -1,0 +1,159 @@
+// Turns a saved profile into readings: which sentences from texts.js to show and why.
+// Pure (no DOM, no storage): tests/reading.test.mjs runs every branch. saju.js only draws what this returns.
+import * as C from './core.js';
+import * as T from './texts.js';
+
+const firstSentence = s => s.split(/(?<=[.!])\s/)[0];
+const restSentences = s => s.split(/(?<=[.!])\s/).slice(1).join(' ');
+
+/* ---------- profile -> birth moment ---------- */
+// profile: {name, cal:'solar'|'lunar', date:'YYYY-MM-DD' (solar), ldate:'YYYY-MM-DD', leap, time:'HH:MM'|'', sex:'m'|'f'|'', fix}
+export function birthOf(p) {
+  let ymd;
+  if (p.cal === 'lunar') {
+    const [y, m, d] = (p.ldate || '').split('-').map(Number);
+    ymd = C.lunarToSolar(y, m, d, !!p.leap);
+  } else {
+    const [y, m, d] = (p.date || '').split('-').map(Number);
+    ymd = y && m && d ? { y, m, d } : null;
+  }
+  if (!ymd) return null;
+  const [h, min] = p.time ? p.time.split(':').map(Number) : [null, 0];
+  const b = { ...ymd, h, min };
+  return p.fix ? C.shiftMinutes(b, -30) : b;
+}
+export const solarDateOf = b => `${b.y}-${C.pad(b.m)}-${C.pad(b.d)}`;
+
+/* ---------- the chart ---------- */
+export function chart(P) {
+  const ds = P.day.stem;
+  return [['hour', '시'], ['day', '일'], ['month', '월'], ['year', '년']].map(([k, label]) => {
+    const x = P[k];
+    if (!x) return { label, empty: true };
+    return {
+      label, stem: x.stem, branch: x.branch, me: k === 'day',
+      stemGod: k === 'day' ? '나' : C.TEN_GODS[C.tenGod(ds, x.stem)],
+      branchGod: C.TEN_GODS[C.tenGodB(ds, x.branch)],
+      stage: C.STAGES[C.stage(ds, x.branch)],
+      hidden: C.HIDDEN[x.branch].map(s => C.STEMS[s]).join(''),
+    };
+  });
+}
+
+/* ---------- 나는 어떤 사람 ---------- */
+// cards: [{key, title, lines: [string], detail: [string]}]
+export function readMe(P) {
+  const ds = P.day.stem, dm = T.DAY_MASTER[ds], st = C.strength(P), groups = C.godGroups(P);
+  const lets = C.letters(P), count = C.elementCount(P), links = C.natalLinks(P), stars = C.shinsal(P);
+  const order = [0, 1, 2, 3, 4].sort((a, b) => groups[b] - groups[a] || a - b);
+  const top = order[0], second = order[1];
+  const monthGod = C.tenGodB(ds, P.month.branch), dayGod = C.tenGodB(ds, P.day.branch);
+  const godCount = g => lets.filter(l => l.god === g).length;
+  const groupCount = g => lets.filter(l => l.god >> 1 === g).length;
+  const cards = [];
+
+  cards.push({ key: 'core', title: `${dm.pic} 같은 나`,
+    lines: [dm.say, `잘하는 것: ${dm.good.join(', ')}.`, T.GROUP[top].strong, T.STRENGTH_TEXT[st.level], dm.care],
+    detail: [`일간 ${C.STEMS[ds]}${C.ELEMENTS[C.stemEl(ds)]} (${C.STEMS_H[ds]})`, `${C.STRENGTH[st.level]} (도와주는 기운 ${Math.round(st.ratio * 100)}%)`,
+      '십신 분포: ' + T.GROUP.map((g, i) => `${g.name} ${groups[i]}`).join(', ') + ' (월지는 두 배로 셈)'] });
+
+  cards.push({ key: 'outer', title: '겉과 속',
+    lines: [`밖에서 보이는 나: ${T.TEN_GOD[monthGod].outer}`, `가까운 사람 앞의 나: ${firstSentence(T.TEN_GOD[dayGod].inner)}`],
+    detail: [`월지 ${C.TEN_GODS[monthGod]} (${T.TEN_GOD[monthGod].word})`, `일지 ${C.TEN_GODS[dayGod]} (${T.TEN_GOD[dayGod].word})`] });
+
+  const workLines = [T.GROUP[top].work, `함께 쓰면 좋은 재능: ${T.GROUP[second].work}`];
+  if (groups[3] === 0) workLines.push(T.GROUP[3].none);
+  if (groups[1] === 0) workLines.push(T.GROUP[1].none);
+  cards.push({ key: 'work', title: '일과 적성', lines: workLines,
+    detail: [`가장 큰 기운 ${T.GROUP[top].name} (${T.GROUP[top].plain}), 다음 ${T.GROUP[second].name}`] });
+
+  const wealth = groupCount(2), moneyLines = [wealth === 0 ? T.MONEY.none : wealth === 1 ? T.MONEY.one : T.MONEY.many];
+  if (godCount(5)) moneyLines.push(T.MONEY.jung);
+  if (godCount(4)) moneyLines.push(T.MONEY.pyeon);
+  if (wealth && groupCount(1)) moneyLines.push(T.MONEY.sik);
+  if (groupCount(0) >= 3) moneyLines.push(T.MONEY.bi);
+  cards.push({ key: 'money', title: '돈 쓰는 방식', lines: moneyLines,
+    detail: [`재성 ${wealth}개 (정재 ${godCount(5)}, 편재 ${godCount(4)}), 식상 ${groupCount(1)}개, 비겁 ${groupCount(0)}개`] });
+
+  const loveLines = [restSentences(T.TEN_GOD[dayGod].inner) || T.TEN_GOD[dayGod].inner];
+  const dohwa = stars.find(s => s.key === '도화');
+  if (dohwa) loveLines.push(T.SHINSAL_TEXT['도화'].say);
+  const dayLinks = links.filter(l => l.a === '일' || l.b === '일');
+  for (const kind of new Set(dayLinks.map(l => l.kind))) loveLines.push(T.LINK_NATAL[kind]);
+  cards.push({ key: 'love', title: '사람 관계와 연애', lines: loveLines,
+    detail: [`일지(배우자 자리) ${C.BRANCHES[P.day.branch]} ${C.TEN_GODS[dayGod]}`, ...dayLinks.map(l => `${l.a}${l.part}-${l.b}${l.part} ${l.kind}`)] });
+
+  const y = T.YONG[st.yong];
+  cards.push({ key: 'yong', title: `나한테 잘 맞는 기운: ${C.ELEMENTS[st.yong]}`,
+    lines: [`색은 ${y.color}, 숫자는 ${y.number}, 방향은 ${y.dir}. 계절로는 ${y.season}이 편해.`, `먹으면 좋은 것: ${y.food}`, `해 보면 좋은 것: ${y.act}`, `가면 좋은 곳: ${y.place}`],
+    detail: [`간단히 본 용신 ${C.ELEMENTS[st.yong]} (${C.STRENGTH[st.level]} 기준). 전문가마다 다르게 볼 수 있어요.`] });
+
+  const bodyLines = [];
+  count.forEach((n, i) => { if (n >= 3) bodyLines.push(T.BODY[i].many); else if (n === 0) bodyLines.push(T.BODY[i].none); });
+  if (!bodyLines.length) {
+    const low = count.indexOf(Math.min(...count));
+    bodyLines.push('오행이 고르게 있어서 균형이 좋은 편이야.', `그래도 ${C.ELEMENTS[low]} 기운이 가장 적으니 ${T.BODY[low].part} 쪽을 가끔 챙겨 주면 좋아.`);
+  }
+  cards.push({ key: 'body', title: '몸 챙김', lines: bodyLines,
+    detail: ['오행 개수: ' + C.ELEMENTS.map((e, i) => `${e} ${count[i]}`).join(', '), '재미로 보는 생활 팁이에요. 몸이 불편하면 병원에 가요.'] });
+
+  const talentLines = [T.STAGE[C.stage(ds, P.day.branch)].me, ...stars.filter(s => s.key !== '도화').map(s => `${T.SHINSAL_TEXT[s.key].plain}: ${T.SHINSAL_TEXT[s.key].say}`)];
+  for (const kind of new Set(links.filter(l => !(l.a === '일' || l.b === '일')).map(l => l.kind))) talentLines.push(T.LINK_NATAL[kind]);
+  cards.push({ key: 'talent', title: '숨은 재능', lines: talentLines,
+    detail: [`일지 12운성 ${C.STAGES[C.stage(ds, P.day.branch)]} (${T.STAGE[C.stage(ds, P.day.branch)].word})`, ...stars.map(s => `${s.key}: ${s.seats.join(', ')}`)] });
+
+  return { cards, strength: st, count };
+}
+
+/* ---------- 운세 ---------- */
+const goodKinds = ['육합', '삼합', '합'], careKinds = ['충', '형', '해'];
+function passLines(links, kinds) {
+  const out = [], seen = new Set();
+  for (const l of links) if (kinds.includes(l.kind) && !seen.has(l.kind + l.seat)) { seen.add(l.kind + l.seat); out.push(T.LINK_PASS[l.kind][l.seat]); }
+  return out.slice(0, 2);
+}
+
+// one passing period (month / year / 대운) against the chart
+export function readPeriod(P, X, yong, kind) {
+  const info = C.passing(P, X, yong), g = T.TEN_GOD[info.god].period, gb = T.TEN_GOD[info.godB].period;
+  const r = {
+    kind, name: T.PERIOD_NAME[kind], pillar: X, energy: info.energy, energyText: T.ENERGY[info.energy],
+    theme: g.theme, inner: info.godB !== info.god ? `속으로는 ${gb.theme.replace(/ 때$/, '')} 흐름도 함께 와.` : '',
+    good: [g.good, ...passLines(info.links, goodKinds)], care: [g.care, ...passLines(info.links, careKinds)], try: g.try,
+    detail: [`${C.pillarName(X)} (${C.pillarHanja(X)}): 천간 ${C.TEN_GODS[info.god]}, 지지 ${C.TEN_GODS[info.godB]}, 12운성 ${C.STAGES[info.stage]}`,
+      ...info.links.map(l => `내 ${l.seat}${l.part}와 ${l.kind}`), info.yongHit ? `잘 맞는 기운(${C.ELEMENTS[yong]})이 들어와요` : ''].filter(Boolean),
+  };
+  if (info.yongHit) r.good.push('나한테 잘 맞는 기운이 들어와서 일이 한결 수월해.');
+  if (kind === 'year') r.areas = [['일', g.work], ['돈', g.money], ['사람', gb.people], ['몸', gb.body]];
+  return r;
+}
+
+export function readToday(P, yong, now) {
+  const tp = C.todayPillar(now), info = C.passing(P, tp, yong), t = T.TEN_GOD[info.god];
+  const seed = C.jdn(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const y = T.YONG[yong], nums = y.number.split(', ');
+  return {
+    pillar: tp, god: info.god, energy: info.energy, sprite: info.clash ? 'surprised' : T.TODAY_SPRITE[info.god],
+    title: t.word, say: t.today[C.dayPick(t.today.length, seed + P.day.stem)],
+    care: [t.todayCare, ...passLines(info.links, careKinds).slice(0, 1)], good: passLines(info.links, goodKinds).slice(0, 1), tip: t.todayTip,
+    parts: [5, 7, 10].map((b, i) => { const h = C.hourPillar(tp.stem, b), g = C.tenGod(P.day.stem, h.stem); return { when: T.PART_OF_DAY[i], text: T.TEN_GOD[g].hour, god: C.TEN_GODS[g] }; }),
+    lucky: { color: y.color, el: yong, number: nums[seed % nums.length], dir: y.dir },
+    detail: [`오늘 ${C.pillarName(tp)}일 (${C.pillarHanja(tp)}): 천간 ${C.TEN_GODS[info.god]}, 지지 ${C.TEN_GODS[info.godB]}, 12운성 ${C.STAGES[info.stage]}`, ...info.links.map(l => `내 ${l.seat}${l.part}와 ${l.kind}`)],
+  };
+}
+
+// everything for the 운세 tab. sex missing -> dae is null (the screen asks for it)
+export function readLuck(P, birth, sex, now) {
+  const yong = C.strength(P).yong, np = C.nowPillars(now), jd = C.jdNow(now);
+  const D = C.daewoon(P, birth, sex);
+  let dae = null;
+  if (D) {
+    const at = C.daewoonAt(D, jd);
+    dae = {
+      at, startAge: D.startAge, forward: D.forward,
+      list: D.list.map(x => ({ age: Math.floor(x.age), pillar: x.pillar, energy: C.passing(P, x.pillar, yong).energy, theme: T.TEN_GOD[C.tenGod(P.day.stem, x.pillar.stem)].period.theme })),
+      now: at >= 0 ? readPeriod(P, D.list[at].pillar, yong, 'dae') : null,
+    };
+  }
+  return { today: readToday(P, yong, now), month: readPeriod(P, np.month, yong, 'month'), year: readPeriod(P, np.year, yong, 'year'), dae };
+}

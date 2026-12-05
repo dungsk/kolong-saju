@@ -1,0 +1,50 @@
+// npm test: every reading branch produces real sentences (no undefined, no empty cards)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../js/core.js';
+import * as R from '../js/reading.js';
+import * as T from '../js/texts.js';
+
+test('texts are complete', () => {
+  assert.equal(T.DAY_MASTER.length, 10);
+  assert.equal(T.TEN_GOD.length, 10);
+  assert.equal(T.STAGE.length, 12);
+  assert.equal(T.TODAY_SPRITE.length, 10);
+  for (const t of T.TEN_GOD) {
+    for (const k of ['word', 'outer', 'inner', 'todayCare', 'todayTip', 'hour']) assert.ok(t[k], k);
+    assert.ok(t.today.length >= 4);
+    for (const k of ['theme', 'good', 'care', 'try', 'work', 'money', 'people', 'body']) assert.ok(t.period[k], k);
+    assert.ok(t.todayCare.includes('→') && t.period.care.includes('→'), 'care lines end in an action');
+  }
+  for (const k of C.SHINSAL) assert.ok(T.SHINSAL_TEXT[k], k);
+  for (const kind of ['충', '육합', '삼합', '합', '형', '해']) for (const seat of '년월일시') assert.ok(T.LINK_PASS[kind][seat], kind + seat);
+});
+
+test('profile -> birth: solar, lunar, leap, -30 minutes', () => {
+  assert.deepEqual(R.birthOf({ date: '1990-05-15', time: '08:30' }), { y: 1990, m: 5, d: 15, h: 8, min: 30 });
+  assert.deepEqual(R.birthOf({ cal: 'lunar', ldate: '2023-02-10', leap: true, time: '' }), { y: 2023, m: 3, d: 31, h: null, min: 0 });
+  assert.deepEqual(R.birthOf({ date: '1990-05-15', time: '00:10', fix: true }), { y: 1990, m: 5, d: 14, h: 23, min: 40 });
+  assert.equal(R.birthOf({ cal: 'lunar', ldate: '2024-02-01', leap: true }), null);
+});
+
+const flat = o => JSON.stringify(o);
+test('every reading is filled for many births', () => {
+  let rnd = 7; const r = n => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd % n; };
+  const now = new Date(2026, 11, 5, 10, 0);
+  for (let i = 0; i < 400; i++) {
+    const b = { y: 1940 + r(80), m: 1 + r(12), d: 1 + r(28), h: r(3) ? r(24) : null, min: r(60) };
+    const P = C.saju(b), me = R.readMe(P), luck = R.readLuck(P, b, ['m', 'f', ''][r(3)], now);
+    const s = flat(me) + flat(luck) + flat(R.chart(P));
+    assert.ok(!s.includes('undefined') && !s.includes('NaN'), s.slice(0, 200));
+    assert.equal(me.cards.length, 8);
+    for (const c of me.cards) assert.ok(c.lines.length && c.lines.every(l => typeof l === 'string' && l.length > 3), c.key);
+    assert.ok(luck.today.say && luck.today.parts.length === 3);
+    for (const p of [luck.month, luck.year]) assert.ok(p.energy >= 1 && p.energy <= 5 && p.good.length && p.care.length);
+    assert.equal(luck.year.areas.length, 4);
+  }
+});
+
+test('words that scare are not used', () => {
+  const all = JSON.stringify(T);
+  for (const w of ['죽', '사망', '이혼', '파산', '사고가 난', '수술', '불행', '망한']) assert.ok(!all.includes(w), w);
+});

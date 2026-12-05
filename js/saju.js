@@ -1,80 +1,191 @@
-// The 사주 screen: enter a birthday once, then see today's Korong fortune and your four pillars.
-// Birth data stays on this device (and in your own Drive after a login). Paid parts are shown locked only.
+// The 사주 screen: up to 3 people, two tabs (운세 / 나는 어떤 사람). Readings come from reading.js; this file only draws.
+// Birth data stays on this device (and in your own Drive after a login).
 import { SP } from './config.js';
-import { get, put } from './store.js';
-import { saju, elementCount, relation, todayPillar, pillarName, pillarHanja, STEMS, STEMS_H, BRANCHES, BRANCHES_H, ELEMENTS, ZODIAC, stemEl, branchEl, RELATIONS, dayPick, jdn, today } from './core.js';
-import { DAY_MASTER, ELEMENT_NOTE, ELEMENT_COLOR, ELEMENT_THING, TODAY, DISCLAIMER } from './texts.js';
+import { get, put, remove } from './store.js';
+import * as C from './core.js';
+import * as R from './reading.js';
+import { ELEMENT_COLOR, DISCLAIMER, LOCKED } from './texts.js';
 import { $, el, toast } from './ui.js';
 import { reward } from './bones.js';
 
-export const view = { editing: false };
-const me = () => get('profiles', 'me');
+const KEYS = ['me', 'p2', 'p3'];
+const CUR = 'kolong-saju-cur';
+export const view = { editing: null, tab: 'luck' }; // editing: profile key being edited, or null
+const curKey = () => { const k = localStorage.getItem(CUR); return k && get('profiles', k) ? k : 'me'; };
+const people = () => KEYS.filter(k => get('profiles', k));
 
 /* ---------- form ---------- */
+const form = { cal: 'solar', sex: '' };
+function pressSeg(id, value) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === value)); }
+function setCal(v) { form.cal = v; pressSeg('calSeg', v); $('solarBox').hidden = v !== 'solar'; $('lunarBox').hidden = v !== 'lunar'; }
+function setSex(v) { form.sex = v; pressSeg('sexSeg', v); }
+$('calSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCal(b.dataset.v); });
+$('sexSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSex(b.dataset.v); });
+$('noTime').addEventListener('change', () => { $('timeIn').disabled = $('noTime').checked; if ($('noTime').checked) $('timeIn').value = ''; });
+
 function fillForm(p) {
   $('nameIn').value = p ? p.name || '' : '';
-  $('dateIn').value = p ? p.date : '';
+  setCal(p && p.cal === 'lunar' ? 'lunar' : 'solar');
+  setSex(p ? p.sex || '' : '');
+  $('dateIn').value = p && p.cal !== 'lunar' ? p.date : '';
+  const [ly, lm, ld] = p && p.ldate ? p.ldate.split('-') : ['', '', ''];
+  $('lyIn').value = ly ? +ly : ''; $('lmIn').value = lm ? +lm : ''; $('ldIn').value = ld ? +ld : '';
+  $('leapIn').checked = !!(p && p.leap);
   $('timeIn').value = p && p.time ? p.time : '';
-  $('noTime').checked = !!p && !p.time;
-  $('timeIn').disabled = $('noTime').checked;
+  $('noTime').checked = !!p && !p.time; $('timeIn').disabled = $('noTime').checked;
+  $('fixIn').checked = !!(p && p.fix);
 }
-$('noTime').addEventListener('change', () => { $('timeIn').disabled = $('noTime').checked; if ($('noTime').checked) $('timeIn').value = ''; });
+function readForm() {
+  const p = { name: $('nameIn').value.trim().slice(0, 12), cal: form.cal, sex: form.sex, time: $('noTime').checked ? '' : $('timeIn').value, fix: $('fixIn').checked };
+  if (form.cal === 'lunar') {
+    p.ldate = `${+$('lyIn').value}-${C.pad(+$('lmIn').value)}-${C.pad(+$('ldIn').value)}`; p.leap = $('leapIn').checked;
+  } else p.date = $('dateIn').value;
+  return p;
+}
 $('saveBtn').addEventListener('click', () => {
-  const date = $('dateIn').value, time = $('noTime').checked ? '' : $('timeIn').value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1900-01-01' || date > today()) return toast('태어난 날을 넣어 주세요');
-  if (!$('noTime').checked && !time) return toast('태어난 시각을 넣거나 ‘모름’을 눌러 주세요');
-  put('profiles', 'me', { name: $('nameIn').value.trim().slice(0, 12), date, time });
-  view.editing = false; render(); scrollTo(0, 0);
+  const p = readForm();
+  if (!$('noTime').checked && !p.time) return toast('태어난 시각을 넣거나 시각 모름을 눌러 주세요');
+  const b = R.birthOf(p);
+  if (!b) return toast(p.cal !== 'lunar' ? '태어난 날을 넣어 주세요' : p.leap ? '그해에는 그 윤달이 없어요. 윤달 체크를 확인해 주세요' : '음력 날짜를 다시 확인해 주세요 (1900~2049년)');
+  if (R.solarDateOf(b) < '1900-01-01' || R.solarDateOf(b) > C.today()) return toast('1900년부터 오늘까지의 날짜만 볼 수 있어요');
+  if (p.cal === 'lunar') p.date = R.solarDateOf(b);
+  put('profiles', view.editing, p);
+  localStorage.setItem(CUR, view.editing);
+  view.editing = null; render(); scrollTo(0, 0);
 });
-$('cancelBtn').addEventListener('click', () => { view.editing = false; render(); });
-$('editBtn').addEventListener('click', () => { view.editing = true; render(); });
+$('cancelBtn').addEventListener('click', () => { view.editing = null; render(); });
+$('delBtn').addEventListener('click', () => {
+  const k = view.editing; if (!k || k === 'me') return;
+  remove('profiles', k); localStorage.setItem(CUR, 'me'); view.editing = null; render(); toast('지웠어요');
+});
+$('editBtn').addEventListener('click', () => { view.editing = curKey(); render(); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; view.tab = b.dataset.v; render(); scrollTo(0, 0); });
 
-/* ---------- reading ---------- */
-const pillarsOf = p => {
-  const [y, m, d] = p.date.split('-').map(Number), [h, min] = p.time ? p.time.split(':').map(Number) : [null, 0];
-  return saju({ y, m, d, h, min });
-};
-function cell(label, x) {
-  if (!x) return el('div', { className: 'pl empty' }, el('small', {}, label), el('b', {}, '?'), el('span', {}, '모름'));
-  const sc = ELEMENT_COLOR[stemEl(x.stem)], bc = ELEMENT_COLOR[branchEl(x.branch)];
-  return el('div', { className: 'pl' }, el('small', {}, label),
-    el('b', { style: { background: sc } }, STEMS_H[x.stem]), el('b', { style: { background: bc } }, BRANCHES_H[x.branch]),
-    el('span', {}, STEMS[x.stem] + BRANCHES[x.branch]));
+/* ---------- small drawing helpers ---------- */
+const lines = arr => arr.filter(Boolean).map(t => el('p', {}, t));
+function details(items) {
+  if (!items.length) return null;
+  return el('details', { className: 'more' }, el('summary', {}, '자세히 (용어)'), el('ul', {}, ...items.map(t => el('li', {}, t))));
+}
+const meter = n => el('span', { className: 'meter', role: 'img', 'aria-label': `기운 5칸 중 ${n}칸` }, ...[1, 2, 3, 4, 5].map(i => el('i', { className: i <= n ? 'on' : '' })));
+// CSS custom properties need setProperty (assigning them on node.style is silently ignored)
+const vars = (node, o) => { for (const k in o) node.style.setProperty(k, o[k]); return node; };
+const tile = (ch, e) => vars(el('b', { className: 'tile' }, ch), { '--c': ELEMENT_COLOR[e] });
+const editNow = () => { view.editing = curKey(); render(); };
+
+/* ---------- people bar ---------- */
+function drawPeople() {
+  const cur = curKey();
+  const chips = people().map(k => el('button', { type: 'button', className: 'person', 'aria-pressed': String(k === cur),
+    onclick: () => { localStorage.setItem(CUR, k); render(); } }, get('profiles', k).name || (k === 'me' ? '나' : '이름 없음')));
+  const free = KEYS.find(k => !get('profiles', k));
+  if (free) chips.push(el('button', { type: 'button', className: 'person add', onclick: () => { view.editing = free; render(); } }, '+ 함께 볼 사람'));
+  $('people').replaceChildren(...chips);
 }
 
-export function render() {
-  const p = me(), editing = view.editing || !p;
-  $('formCard').hidden = !editing; $('result').hidden = editing;
-  $('cancelBtn').hidden = !p;
-  if (editing) { fillForm(p); $('sajuBuddy').src = SP.curious; $('sajuSay').textContent = p ? '고칠 거 있어?' : '태어난 날을 알려 주면 오늘 운세를 봐 줄게!'; return; }
+/* ---------- 운세 tab ---------- */
+function drawToday(t, who) {
+  const now = new Date();
+  $('sajuBuddy').src = SP[t.sprite];
+  $('sajuSay').textContent = `${who}오늘은 '${t.title}' 같은 날이야!`;
+  $('todayCard').replaceChildren(
+    el('p', { className: 'kicker' }, `${now.getMonth() + 1}월 ${now.getDate()}일 ${C.pillarName(t.pillar)}일의 운세`),
+    el('h3', {}, t.title, meter(t.energy)),
+    el('p', { className: 'big' }, t.say),
+    ...t.good.map(g => el('p', { className: 'signal' }, `좋은 신호: ${g}`)),
+    el('div', { className: 'parts' }, ...t.parts.map(p => el('div', {}, el('span', {}, p.when), el('b', {}, p.text)))),
+    el('div', { className: 'twin' },
+      el('div', { className: 'care' }, el('h4', {}, '조심할 일'), ...lines(t.care)),
+      el('div', { className: 'good' }, el('h4', {}, '해 볼 것'), ...lines([t.tip]))),
+    el('p', { className: 'lucky' }, el('i', { style: { background: ELEMENT_COLOR[t.lucky.el] } }),
+      `행운의 색은 ${t.lucky.color}, 숫자는 ${t.lucky.number}, 방향은 ${t.lucky.dir}`),
+    details(t.detail));
+}
+function drawPeriod(r) {
+  const card = el('article', { className: 'card period' },
+    el('p', { className: 'kicker' }, `${r.name} ${C.pillarName(r.pillar)}`),
+    el('h3', {}, r.theme, meter(r.energy)),
+    el('p', { className: 'muted' }, [r.energyText + '.', r.inner].filter(Boolean).join(' ')),
+    el('div', { className: 'twin' },
+      el('div', { className: 'good' }, el('h4', {}, '좋은 흐름'), ...lines(r.good)),
+      el('div', { className: 'care' }, el('h4', {}, '조심할 일'), ...lines(r.care))),
+    el('p', { className: 'tryline' }, el('b', {}, '해 볼 것'), r.try));
+  if (r.areas) card.append(el('dl', { className: 'areas' }, ...r.areas.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])));
+  const d = details(r.detail); if (d) card.append(d);
+  return card;
+}
+// the life graph: one bar per 10 years, height = energy, color = the element of that period's stem
+function drawDae(dae) {
+  if (!dae) {
+    $('daeCard').replaceChildren(el('h3', {}, '인생 기운 그래프'),
+      el('p', { className: 'muted' }, '성별을 넣으면 10년마다 바뀌는 큰 흐름(대운)을 그려 줄게. 대운은 성별에 따라 도는 방향이 달라.'),
+      el('button', { type: 'button', className: 'btn small plain', onclick: editNow }, '성별 넣기'));
+    return;
+  }
+  const bars = dae.list.map((x, i) => vars(el('li', { className: i === dae.at ? 'now' : '' },
+    el('span', { className: 'bar' }), el('b', {}, C.pillarName(x.pillar)), el('small', {}, `${x.age}세`)), { '--h': x.energy, '--c': ELEMENT_COLOR[C.stemEl(x.pillar.stem)] }));
+  const cur = dae.list[dae.at];
+  const nowLine = cur ? `지금은 ${cur.age}세에 시작된 ${C.pillarName(cur.pillar)} 대운이야. ${cur.theme}.` : `첫 대운은 만 ${Math.floor(dae.startAge)}세쯤 시작돼.`;
+  $('daeCard').replaceChildren(el('h3', {}, '인생 기운 그래프'),
+    el('ol', { className: 'life', 'aria-label': '10년마다의 기운' }, ...bars),
+    el('p', { className: 'muted' }, nowLine + ' 막대가 높을수록 힘이 붙는 때야.'),
+    details([`대운 ${dae.forward ? '순행' : '역행'}, 대운수 약 ${Math.round(dae.startAge)} (만 나이)`, ...dae.list.map(x => `${x.age}세 ${C.pillarName(x.pillar)} (${C.pillarHanja(x.pillar)}): ${x.theme}`)]));
+}
 
-  const P = pillarsOf(p), ds = P.day.stem, now = new Date(), tp = todayPillar(now);
-  const rel = relation(ds, tp.stem), T = TODAY[rel], seed = jdn(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  const who = p.name ? `${p.name}, ` : '';
-  // today
-  $('sajuBuddy').src = SP[T.sp];
-  $('sajuSay').textContent = `${who}${T.title}이야!`;
-  $('todayTitle').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 · ${pillarName(tp)}일 (${pillarHanja(tp)})`;
-  $('todayRel').textContent = `${T.title} · ${RELATIONS[rel]}`;
-  $('todaySay').textContent = T.says[dayPick(T.says.length, seed + ds)];
-  $('todayTip').textContent = T.tip;
-  $('todayColor').textContent = ELEMENT_THING[stemEl(tp.stem)];
-  $('todayColor').style.setProperty('--c', ELEMENT_COLOR[stemEl(tp.stem)]);
-  if (reward('saju:' + today(), 10, '오늘의 운세')) toast('평원에 뼈다귀 10개를 보냈어요', 2);
-  // pillars
-  $('pillars').replaceChildren(cell('시', P.hour), cell('일', P.day), cell('월', P.month), cell('년', P.year));
-  $('who').textContent = `${p.date.replace(/-/g, '. ')}.${p.time ? ' ' + p.time : ' (시각 모름)'} · ${ZODIAC[P.year.branch]}띠`;
-  // elements
-  const c = elementCount(P), max = Math.max(...c, 1);
-  $('elements').replaceChildren(...ELEMENTS.map((e, i) => el('div', { className: 'el' },
-    el('span', {}, e), el('i', {}, el('em', { style: { width: (c[i] / max * 100) + '%', background: ELEMENT_COLOR[i] } })), el('b', {}, String(c[i])))));
-  const notes = [];
-  c.forEach((n, i) => { if (n >= 3) notes.push(ELEMENT_NOTE.many[i]); else if (n === 0) notes.push(ELEMENT_NOTE.none[i]); });
-  $('elementNotes').replaceChildren(...(notes.length ? notes : ['오행이 고르게 있어서 균형이 좋은 편이야!']).map(t => el('p', {}, t)));
-  // day master
-  const dm = DAY_MASTER[ds];
-  $('dmTitle').textContent = `나는 ${STEMS[ds]}${ELEMENTS[stemEl(ds)]} · ${dm.pic}`;
-  $('dmSay').textContent = dm.say;
+/* ---------- 나는 어떤 사람 tab ---------- */
+function drawChart(P, count, birthLine) {
+  const ch = R.chart(P), max = Math.max(...count, 1);
+  const cols = ch.map(c => c.empty
+    ? el('div', { className: 'pl empty' }, el('small', {}, c.label), el('em', {}, ''), el('b', { className: 'tile' }, '?'), el('b', { className: 'tile' }, '?'), el('em', {}, ''), el('span', {}, '모름'))
+    : el('div', { className: 'pl' + (c.me ? ' me' : '') }, el('small', {}, c.label),
+      el('em', {}, c.stemGod), tile(C.STEMS_H[c.stem], C.stemEl(c.stem)), tile(C.BRANCHES_H[c.branch], C.branchEl(c.branch)),
+      el('em', {}, c.branchGod), el('span', {}, C.STEMS[c.stem] + C.BRANCHES[c.branch])));
+  $('chartCard').replaceChildren(
+    el('p', { className: 'kicker' }, birthLine),
+    el('div', { className: 'pillars' }, ...cols),
+    el('div', { className: 'els' }, ...C.ELEMENTS.map((e, i) => el('div', { className: 'el' },
+      el('span', {}, e), el('i', {}, el('em', { style: { width: (count[i] / max * 100) + '%', background: ELEMENT_COLOR[i] } })), el('b', {}, String(count[i]))))),
+    details(ch.filter(c => !c.empty).map(c => `${c.label}주 ${C.STEMS[c.stem]}${C.BRANCHES[c.branch]}: 12운성 ${c.stage}, 지장간 ${c.hidden}`)));
+}
+
+/* ---------- render ---------- */
+export function render() {
+  const editing = view.editing || (!get('profiles', 'me') ? 'me' : null);
+  $('formCard').hidden = !editing; $('result').hidden = !!editing;
+  if (editing) {
+    view.editing = editing;
+    const p = get('profiles', editing);
+    fillForm(p);
+    $('formTitle').textContent = editing === 'me' ? '내 생일' : p ? `${p.name || '이 사람'}의 생일` : '함께 볼 사람의 생일';
+    $('cancelBtn').hidden = !get('profiles', 'me');
+    $('delBtn').hidden = editing === 'me' || !p;
+    $('sajuBuddy').src = SP.curious;
+    $('sajuSay').textContent = editing === 'me' && !p ? '태어난 날을 알려 주면 운세랑 사주를 봐 줄게!' : '정확할수록 잘 봐 줄 수 있어!';
+    return;
+  }
+  const key = curKey(), p = get('profiles', key), b = R.birthOf(p);
+  if (!b) { view.editing = key; return render(); }
+  const P = C.saju(b), who = p.name ? `${p.name}, ` : '';
+  drawPeople();
+  pressSeg('tabs', view.tab);
+  $('luckTab').hidden = view.tab !== 'luck'; $('meTab').hidden = view.tab !== 'me';
+
+  const luck = R.readLuck(P, b, p.sex, new Date());
+  drawToday(luck.today, who);
+  drawDae(luck.dae);
+  $('periods').replaceChildren(...[luck.month, luck.year, luck.dae && luck.dae.now].filter(Boolean).map(drawPeriod));
+  if (key === 'me' && reward('saju:' + C.today(), 10, '오늘의 운세')) toast('평원에 뼈다귀 10개를 보냈어요', 2);
+
+  const me = R.readMe(P);
+  const birthLine = (p.cal === 'lunar' ? `음력 ${p.ldate.replace(/-/g, '. ')}.${p.leap ? ' 윤달' : ''} (양력 ${p.date.replace(/-/g, '. ')}.)` : `양력 ${p.date.replace(/-/g, '. ')}.`)
+    + (p.time ? ` ${p.time}${p.fix ? ' (30분 보정)' : ''}` : ' 시각 모름') + `, ${C.ZODIAC[P.year.branch]}띠`;
+  drawChart(P, me.count, birthLine);
+  $('meCards').replaceChildren(...me.cards.map(c => el('article', { className: 'card trait' }, el('h3', {}, c.title), ...lines(c.lines), details(c.detail))));
+  $('lockedList').replaceChildren(...LOCKED.map(t => el('li', {}, t)));
   $('disclaimer').textContent = DISCLAIMER;
 }
-export const chipText = () => { const p = me(); if (!p) return '사주 입력 전'; const P = pillarsOf(p); return `${STEMS[P.day.stem]}${ELEMENTS[stemEl(P.day.stem)]} · ${ZODIAC[P.year.branch]}띠`; };
+export const chipText = () => {
+  const p = get('profiles', curKey()), b = p && R.birthOf(p);
+  if (!b) return '사주 입력 전';
+  const P = C.saju(b); return `${C.STEMS[P.day.stem]}${C.ELEMENTS[C.stemEl(P.day.stem)]}, ${C.ZODIAC[P.year.branch]}띠`;
+};

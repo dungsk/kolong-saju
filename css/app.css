@@ -1,38 +1,101 @@
-/* 코롱이 사주: warm paper, colored element tiles */
-:root{--sky:#f7ecdc;--sky-2:#fdf8f0}
+/* 코롱이 사주: cool paper and navy ink, element tiles in 오방색, one red seal on the day master.
+   The one loud thing is the chart of eight letters; everything else stays quiet. */
+:root{--sky:#e9edf4;--sky-2:#f6f7fa;--navy:#1d2a48;--ink:#2a3550;--ink-soft:#66708a;--seal:#c0392b;--seal-soft:#f8e7e4;--hanja:'Noto Serif KR','Batang',serif}
 .status-top{margin:0 0 6px;min-height:1.6em}
-.card h3{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.15rem;color:var(--navy)}
-.card h3.sub{margin-top:16px}
+.card h3{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h4{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:.95rem}
+.card p{line-height:1.65}
 .row.end{justify-content:flex-end}
 .row.center,.center{justify-content:center;text-align:center}
-.fields label.check{flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink);padding-top:1.2em}
+.kicker{margin:0 0 2px;font-size:.85rem;color:var(--ink-soft)}
+
+/* form */
+.fields .three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.fields label.check{flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink);padding-top:.4em}
+.fields .two label.check{padding-top:1.2em}
 .fields label.check input{width:auto;min-height:0}
+.fields .label{font-size:.8rem;color:var(--ink-soft);margin-top:4px}
+.fields .seg{margin:0;background:#fff;border:1px solid var(--line)}
+.fields .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+/* people and tabs */
+.people{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 8px}
+.person{font:inherit;font-size:.92rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.3em .9em;cursor:pointer;color:var(--ink)}
+.person[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.person.add{border-style:dashed;color:var(--ink-soft)}
+.tabs{background:#fff;border:1px solid var(--line);margin-bottom:12px}
+.tabs button{font-family:var(--display);font-size:1.02rem;padding:.55em .7em}
+.tabs button[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:none}
+
+/* energy meter: five small stones */
+.meter{display:inline-flex;gap:3px;vertical-align:middle}
+.meter i{width:9px;height:9px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--navy)}
 
 /* today */
-.today .rel{margin:0 0 6px;font-family:var(--display);color:var(--blush);font-size:1rem}
-.today .big{font-size:1.12rem;line-height:1.6;margin:0 0 12px}
-.todayrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding:.55em 0 .1em}
-.todayrow span{color:var(--ink-soft);font-size:.9rem;white-space:nowrap}
-.todayrow b{font-family:var(--display);font-weight:400;color:var(--navy);text-align:right}
-.colorchip::before{content:'';display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-.1em;border:1px solid var(--line)}
+.today{border:2px solid var(--navy)}
+.today .big{font-size:1.12rem;margin:2px 0 12px}
+.signal{margin:-6px 0 12px;font-size:.93rem;color:#1f6b57}
+.parts{display:grid;gap:2px;margin:0 0 12px}
+.parts div{display:grid;grid-template-columns:3.2em 1fr;gap:8px;padding:.3em 0;border-top:1px dashed var(--line)}
+.parts span{color:var(--ink-soft);font-size:.9rem}
+.parts b{font-weight:400}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twin > div{border-radius:14px;padding:10px 12px}
+.twin p{margin:.2em 0;font-size:.93rem;line-height:1.55}
+.good{background:#e7f2ee}
+.good h4{color:#1f6b57}
+.care{background:var(--seal-soft)}
+.care h4{color:var(--seal)}
+.lucky{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.95rem}
+.lucky i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}
+.tryline{margin:10px 0 0}
+.tryline b{font-family:var(--display);font-weight:400;color:var(--navy);margin-right:8px}
+.areas{display:grid;grid-template-columns:2.6em 1fr;gap:6px 10px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.areas dt{font-family:var(--display);color:var(--navy)}
+.areas dd{margin:0;font-size:.93rem;line-height:1.5}
 
-/* the four pillars, read right to left like a 사주 chart: 시 일 월 년 */
-.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}
-.pl{display:flex;flex-direction:column;align-items:center;gap:4px}
-.pl small{color:var(--ink-soft);font-family:var(--display)}
-.pl b{width:100%;max-width:64px;aspect-ratio:1;display:grid;place-items:center;border-radius:14px;font-size:1.7rem;font-weight:400;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* the life graph: one bar per ten years */
+.life{list-style:none;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;align-items:end;height:150px;margin:8px 0 6px;padding:0}
+.life li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.life .bar{width:72%;height:calc(var(--h) * 19px);background:var(--c);border-radius:6px 6px 2px 2px;opacity:.55}
+.life b{font-family:var(--hanja);font-size:.78rem;color:var(--navy);white-space:nowrap}
+.life small{font-size:.7rem;color:var(--ink-soft)}
+.life li.now .bar{opacity:1;outline:2px solid var(--seal);outline-offset:2px}
+.life li.now small{color:var(--seal);font-weight:700}
+
+/* the chart of eight letters, read right to left: 시 일 월 년 */
+.eight{background:#fff}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 6px;border-radius:18px}
+.pl small{font-family:var(--display);color:var(--ink-soft)}
+.pl em{font-style:normal;font-size:.78rem;color:var(--ink-soft);min-height:1.2em}
+.pl .tile{width:100%;max-width:68px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:var(--c);
+  font-family:var(--hanja);font-weight:700;font-size:2rem;color:#fff;line-height:1}
 .pl span{font-family:var(--display);color:var(--navy)}
-.pl.empty b{background:var(--line);color:var(--ink-soft);aspect-ratio:.5;font-size:1.2rem;text-shadow:none}
-.pl:nth-child(2) b{box-shadow:0 0 0 3px var(--navy) inset}
-
-/* five elements */
-.el{display:grid;grid-template-columns:2em 1fr 1.5em;align-items:center;gap:8px;margin:5px 0}
+.pl.empty .tile{background:var(--sky);color:var(--ink-soft);font-family:var(--display);font-size:1.3rem}
+.pl.me{background:var(--seal-soft)}
+.pl.me .tile:first-of-type{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--seal)}
+.pl.me em:first-of-type{color:var(--seal);font-family:var(--display);font-size:.9rem}
+.els{display:grid;gap:4px}
+.el{display:grid;grid-template-columns:2em 1fr 1.5em;align-items:center;gap:8px}
 .el span{font-family:var(--display);color:var(--navy)}
-.el i{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.el i{height:10px;background:var(--sky);border-radius:99px;overflow:hidden}
 .el em{display:block;height:100%;border-radius:99px}
 .el b{font-family:var(--display);font-weight:400;text-align:right}
-.notes p{margin:.5em 0 0;font-size:.95rem;line-height:1.55}
 
-.locked{opacity:.75}
+/* traits: plain sections under the chart, not more boxes */
+.trait{background:none;border:0;box-shadow:none;border-radius:0;padding:16px 4px;border-top:1px solid var(--line)}
+.trait p{margin:.35em 0}
+
+/* folded terms */
+.more{margin-top:10px;font-size:.88rem;color:var(--ink-soft)}
+.more summary{cursor:pointer;width:max-content}
+.more ul{margin:.4em 0 0;padding-left:1.2em;line-height:1.7}
+
+.locked{opacity:.8}
 .locked ul{margin:.2em 0 .4em;padding-left:1.2em;line-height:1.8}
-.soon{font-size:.75rem;background:var(--blush-soft);color:var(--navy);border-radius:999px;padding:.15em .6em;vertical-align:.15em}
+.soon{font-size:.75rem;background:var(--sky);color:var(--navy);border-radius:999px;padding:.15em .6em}
+
+@media (max-width:380px){.twin{grid-template-columns:1fr}.pl .tile{font-size:1.6rem}}
+@media (prefers-reduced-motion:reduce){.hello.hop img{animation:none}}
