@@ -1,6 +1,8 @@
 /* 코롱이 사주: cool paper and navy ink, element tiles in 오방색, one red seal on the day master.
    The one loud thing is the chart of eight letters; everything else stays quiet. */
-:root{--sky:#e9edf4;--sky-2:#f6f7fa;--navy:#1d2a48;--ink:#2a3550;--ink-soft:#66708a;--seal:#c0392b;--seal-soft:#f8e7e4;--hanja:'Noto Serif KR','Batang',serif}
+:root{--body:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--hand:'Gaegu','Jua',sans-serif;--sky:#e9edf4;--sky-2:#f6f7fa;--navy:#1d2a48;--ink:#2a3550;--ink-soft:#66708a;--seal:#c0392b;--seal-soft:#f8e7e4;--hanja:'Noto Serif KR','Batang',serif}
+.hello .say{font-family:var(--hand);font-size:1.22rem;line-height:1.35;letter-spacing:-.01em}
+.card p,.areas dd,.parts b{letter-spacing:-.01em}
 .status-top{margin:0 0 6px;min-height:1.6em}
 .card h3{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card h4{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:.95rem}

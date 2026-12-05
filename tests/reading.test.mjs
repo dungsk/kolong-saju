@@ -11,12 +11,13 @@ test('texts are complete', () => {
   assert.equal(T.STAGE.length, 12);
   assert.equal(T.TODAY_SPRITE.length, 10);
   for (const t of T.TEN_GOD) {
-    for (const k of ['word', 'outer', 'inner', 'todayCare', 'todayTip', 'hour']) assert.ok(t[k], k);
+    for (const k of ['word', 'day', 'outer', 'inner', 'todayCare', 'todayTip', 'hour']) assert.ok(t[k], k);
     assert.ok(t.today.length >= 4);
     for (const k of ['theme', 'good', 'care', 'try', 'work', 'money', 'people', 'body']) assert.ok(t.period[k], k);
     assert.ok(t.todayCare.includes('→') && t.period.care.includes('→'), 'care lines end in an action');
   }
   for (const k of C.SHINSAL) assert.ok(T.SHINSAL_TEXT[k], k);
+  for (const k of ['합', '육합', '삼합', '충', '형', '해']) assert.ok(T.LINK_LOVE[k], k);
   for (const kind of ['충', '육합', '삼합', '합', '형', '해']) for (const seat of '년월일시') assert.ok(T.LINK_PASS[kind][seat], kind + seat);
 });
 
@@ -42,6 +43,17 @@ test('every reading is filled for many births', () => {
     for (const p of [luck.month, luck.year]) assert.ok(p.energy >= 1 && p.energy <= 5 && p.good.length && p.care.length);
     assert.equal(luck.year.areas.length, 4);
   }
+});
+
+test('particles follow the last syllable', () => {
+  assert.equal(R.josa('봄', '이', '가'), '봄이');
+  assert.equal(R.josa('환절기', '이', '가'), '환절기가');
+  assert.equal(R.josa('재주', '이랑', '랑'), '재주랑');
+});
+
+test('AI-style marks are not in the texts (korean-humanizer rules)', () => {
+  const all = JSON.stringify(T);
+  for (const w of ['·', '—', '–', '선사', '자리매김', '다채로운', '진정한', '되어지']) assert.ok(!all.includes(w), w);
 });
 
 test('words that scare are not used', () => {

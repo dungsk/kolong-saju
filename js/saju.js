@@ -101,18 +101,18 @@ function drawPeople() {
 function drawToday(t, who) {
   const now = new Date();
   $('sajuBuddy').src = SP[t.sprite];
-  $('sajuSay').textContent = `${who}오늘은 '${t.title}' 같은 날이야!`;
+  $('sajuSay').textContent = `${who}오늘은 ${t.title}이야!`;
   $('todayCard').replaceChildren(
     el('p', { className: 'kicker' }, `${now.getMonth() + 1}월 ${now.getDate()}일 ${C.pillarName(t.pillar)}일의 운세`),
     el('h3', {}, t.title, meter(t.energy)),
     el('p', { className: 'big' }, t.say),
-    ...t.good.map(g => el('p', { className: 'signal' }, `좋은 신호: ${g}`)),
+    ...t.good.map(g => el('p', { className: 'signal' }, g)),
     el('div', { className: 'parts' }, ...t.parts.map(p => el('div', {}, el('span', {}, p.when), el('b', {}, p.text)))),
     el('div', { className: 'twin' },
       el('div', { className: 'care' }, el('h4', {}, '조심할 일'), ...lines(t.care)),
       el('div', { className: 'good' }, el('h4', {}, '해 볼 것'), ...lines([t.tip]))),
     el('p', { className: 'lucky' }, el('i', { style: { background: ELEMENT_COLOR[t.lucky.el] } }),
-      `행운의 색은 ${t.lucky.color}, 숫자는 ${t.lucky.number}, 방향은 ${t.lucky.dir}`),
+      `오늘 행운의 색은 ${t.lucky.color}, 숫자는 ${t.lucky.number}, 방향은 ${t.lucky.dir}`),
     details(t.detail));
 }
 function drawPeriod(r) {
@@ -139,7 +139,7 @@ function drawDae(dae) {
   const bars = dae.list.map((x, i) => vars(el('li', { className: i === dae.at ? 'now' : '' },
     el('span', { className: 'bar' }), el('b', {}, C.pillarName(x.pillar)), el('small', {}, `${x.age}세`)), { '--h': x.energy, '--c': ELEMENT_COLOR[C.stemEl(x.pillar.stem)] }));
   const cur = dae.list[dae.at];
-  const nowLine = cur ? `지금은 ${cur.age}세에 시작된 ${C.pillarName(cur.pillar)} 대운이야. ${cur.theme}.` : `첫 대운은 만 ${Math.floor(dae.startAge)}세쯤 시작돼.`;
+  const nowLine = cur ? `지금은 ${cur.age}세에 들어선 ${C.pillarName(cur.pillar)} 대운, 한마디로 ${cur.theme}야.` : `첫 대운은 만 ${Math.floor(dae.startAge)}세쯤 시작돼.`;
   $('daeCard').replaceChildren(el('h3', {}, '인생 기운 그래프'),
     el('ol', { className: 'life', 'aria-label': '10년마다의 기운' }, ...bars),
     el('p', { className: 'muted' }, nowLine + ' 막대가 높을수록 힘이 붙는 때야.'),
