@@ -17,34 +17,48 @@ const people = () => KEYS.filter(k => get('profiles', k));
 /* ---------- form ---------- */
 const form = { cal: 'solar', sex: '' };
 function pressSeg(id, value) { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === value)); }
-function setCal(v) { form.cal = v; pressSeg('calSeg', v); $('solarBox').hidden = v !== 'solar'; $('lunarBox').hidden = v !== 'lunar'; }
+function setCal(v) { form.cal = v; pressSeg('calSeg', v); $('leapBox').hidden = v !== 'lunar'; dateHint(); }
 function setSex(v) { form.sex = v; pressSeg('sexSeg', v); }
 $('calSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCal(b.dataset.v); });
 $('sexSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSex(b.dataset.v); });
+// typed fields: digits only, and a hint line that says how the date was read
+const digits = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+function dateHint() {
+  const raw = $('dateIn').value, ymd = R.parseDate(raw);
+  let t = '';
+  if (raw.length === 8 && !ymd) t = '날짜를 다시 확인해 주세요';
+  else if (ymd && form.cal === 'lunar') {
+    const [y, m, d] = ymd.split('-').map(Number), s = C.lunarToSolar(y, m, d, $('leapIn').checked);
+    t = s ? `음력 ${R.showDate(ymd)}${$('leapIn').checked ? ' 윤달' : ''} = 양력 ${R.showDate(R.solarDateOf(s))}` : '그런 음력 날짜가 없어요';
+  } else if (ymd) t = `양력 ${R.showDate(ymd)}`;
+  $('dateHint').textContent = t;
+}
+$('dateIn').addEventListener('input', e => { digits(e); dateHint(); });
+$('timeIn').addEventListener('input', digits);
+$('leapIn').addEventListener('change', dateHint);
 $('noTime').addEventListener('change', () => { $('timeIn').disabled = $('noTime').checked; if ($('noTime').checked) $('timeIn').value = ''; });
 
 function fillForm(p) {
   $('nameIn').value = p ? p.name || '' : '';
   setCal(p && p.cal === 'lunar' ? 'lunar' : 'solar');
   setSex(p ? p.sex || '' : '');
-  $('dateIn').value = p && p.cal !== 'lunar' ? p.date : '';
-  const [ly, lm, ld] = p && p.ldate ? p.ldate.split('-') : ['', '', ''];
-  $('lyIn').value = ly ? +ly : ''; $('lmIn').value = lm ? +lm : ''; $('ldIn').value = ld ? +ld : '';
+  $('dateIn').value = p ? (p.cal === 'lunar' ? p.ldate : p.date).replace(/-/g, '') : '';
   $('leapIn').checked = !!(p && p.leap);
-  $('timeIn').value = p && p.time ? p.time : '';
+  $('timeIn').value = p && p.time ? p.time.replace(':', '') : '';
   $('noTime').checked = !!p && !p.time; $('timeIn').disabled = $('noTime').checked;
   $('fixIn').checked = !!(p && p.fix);
+  dateHint();
 }
 function readForm() {
-  const p = { name: $('nameIn').value.trim().slice(0, 12), cal: form.cal, sex: form.sex, time: $('noTime').checked ? '' : $('timeIn').value, fix: $('fixIn').checked };
-  if (form.cal === 'lunar') {
-    p.ldate = `${+$('lyIn').value}-${C.pad(+$('lmIn').value)}-${C.pad(+$('ldIn').value)}`; p.leap = $('leapIn').checked;
-  } else p.date = $('dateIn').value;
+  const ymd = R.parseDate($('dateIn').value);
+  const p = { name: $('nameIn').value.trim().slice(0, 12), cal: form.cal, sex: form.sex, time: $('noTime').checked ? '' : R.parseTime($('timeIn').value) || '', fix: $('fixIn').checked };
+  if (form.cal === 'lunar') { p.ldate = ymd || ''; p.leap = $('leapIn').checked; } else p.date = ymd || '';
   return p;
 }
 $('saveBtn').addEventListener('click', () => {
   const p = readForm();
-  if (!$('noTime').checked && !p.time) return toast('태어난 시각을 넣거나 시각 모름을 눌러 주세요');
+  if (!R.parseDate($('dateIn').value)) return toast('생년월일 8자리를 넣어 주세요. 예: 19951229');
+  if (!$('noTime').checked && !p.time) return toast('시각 4자리를 넣거나 시각 모름을 눌러 주세요. 예: 0830');
   const b = R.birthOf(p);
   if (!b) return toast(p.cal !== 'lunar' ? '태어난 날을 넣어 주세요' : p.leap ? '그해에는 그 윤달이 없어요. 윤달 체크를 확인해 주세요' : '음력 날짜를 다시 확인해 주세요 (1900~2049년)');
   if (R.solarDateOf(b) < '1900-01-01' || R.solarDateOf(b) > C.today()) return toast('1900년부터 오늘까지의 날짜만 볼 수 있어요');

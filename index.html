@@ -39,17 +39,11 @@
       <div class="fields">
         <label>부를 이름 (선택)<input id="nameIn" maxlength="12" autocomplete="off" placeholder="예: 코롱이 친구"></label>
         <div class="seg" id="calSeg" role="group" aria-label="달력"><button type="button" data-v="solar">양력</button><button type="button" data-v="lunar">음력</button></div>
-        <label id="solarBox">생년월일 (양력)<input id="dateIn" type="date" min="1900-01-01"></label>
-        <div id="lunarBox" hidden>
-          <div class="three">
-            <label>음력 년<input id="lyIn" type="number" inputmode="numeric" min="1900" max="2049" placeholder="1990"></label>
-            <label>월<input id="lmIn" type="number" inputmode="numeric" min="1" max="12" placeholder="5"></label>
-            <label>일<input id="ldIn" type="number" inputmode="numeric" min="1" max="30" placeholder="21"></label>
-          </div>
-          <label class="check"><input type="checkbox" id="leapIn"> 윤달이에요</label>
-        </div>
+        <label>생년월일 8자리<input id="dateIn" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="예: 19951229"></label>
+        <p class="datehint" id="dateHint" aria-live="polite"></p>
+        <label class="check" id="leapBox" hidden><input type="checkbox" id="leapIn"> 윤달이에요</label>
         <div class="two">
-          <label>태어난 시각<input id="timeIn" type="time"></label>
+          <label>태어난 시각 4자리<input id="timeIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 0830"></label>
           <label class="check"><input type="checkbox" id="noTime"> 시각 모름</label>
         </div>
         <span class="label">성별 (10년 흐름인 대운에 써요)</span>

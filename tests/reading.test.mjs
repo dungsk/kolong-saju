@@ -48,3 +48,12 @@ test('words that scare are not used', () => {
   const all = JSON.stringify(T);
   for (const w of ['죽', '사망', '이혼', '파산', '사고가 난', '수술', '불행', '망한']) assert.ok(!all.includes(w), w);
 });
+
+test('typed dates and times', () => {
+  for (const s of ['19900515', '1990.5.15', '1990-05-15', '1990 5 15', '1990년 5월 15일']) assert.equal(R.parseDate(s), '1990-05-15', s);
+  for (const s of ['1990515', '90.5.15', '1990.13.01', '', 'abc']) assert.equal(R.parseDate(s), null, s);
+  const T2 = { '0830': '08:30', '830': '08:30', '8:30': '08:30', '8시 30분': '08:30', '오후 3시': '15:00', '15': '15:00', '23:59': '23:59', '오전 12시 10분': '00:10' };
+  for (const [s, v] of Object.entries(T2)) assert.equal(R.parseTime(s), v, s);
+  for (const s of ['2460', '25:00', '12345', '']) assert.equal(R.parseTime(s), null, s);
+  assert.equal(R.birthOf({ date: '2023-02-30', time: '' }), null); // no such solar day
+});

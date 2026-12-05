@@ -10,7 +10,7 @@
 .kicker{margin:0 0 2px;font-size:.85rem;color:var(--ink-soft)}
 
 /* form */
-.fields .three{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.datehint{margin:-2px 0 0;min-height:1.2em;font-size:.85rem;color:var(--navy)}
 .fields label.check{flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink);padding-top:.4em}
 .fields .two label.check{padding-top:1.2em}
 .fields label.check input{width:auto;min-height:0}

@@ -14,8 +14,8 @@ export function birthOf(p) {
     const [y, m, d] = (p.ldate || '').split('-').map(Number);
     ymd = C.lunarToSolar(y, m, d, !!p.leap);
   } else {
-    const [y, m, d] = (p.date || '').split('-').map(Number);
-    ymd = y && m && d ? { y, m, d } : null;
+    const [y, m, d] = (p.date || '').split('-').map(Number), back = y && m && d ? C.fromJdn(C.jdn(y, m, d)) : null;
+    ymd = back && back.m === m && back.d === d ? back : null; // rejects 2월 30일 and the like
   }
   if (!ymd) return null;
   const [h, min] = p.time ? p.time.split(':').map(Number) : [null, 0];
@@ -23,6 +23,28 @@ export function birthOf(p) {
   return p.fix ? C.shiftMinutes(b, -30) : b;
 }
 export const solarDateOf = b => `${b.y}-${C.pad(b.m)}-${C.pad(b.d)}`;
+
+/* ---------- typed input -> stored form ---------- */
+// "19900515", "1990.5.15", "1990-05-15", "1990 5 15" -> "1990-05-15" (null if it can't be a date)
+export function parseDate(s) {
+  const n = String(s).match(/\d+/g) || [];
+  const [y, m, d] = n.length === 1 && n[0].length === 8 ? [n[0].slice(0, 4), n[0].slice(4, 6), n[0].slice(6)] : n.length === 3 ? n : [];
+  if (!(+y >= 1900 && +y <= 2100 && +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) || String(y).length !== 4) return null;
+  return `${+y}-${C.pad(+m)}-${C.pad(+d)}`;
+}
+// "0830", "830", "8:30", "8시 30분", "오후 3시", "15" -> "HH:MM" (null if it can't be a time)
+export function parseTime(s) {
+  const t = String(s), n = t.match(/\d+/g) || [];
+  let h, min;
+  if (n.length === 1 && n[0].length > 2) { if (n[0].length > 4) return null; h = +n[0].slice(0, -2); min = +n[0].slice(-2); }
+  else if (n.length === 1) { h = +n[0]; min = 0; }
+  else if (n.length === 2) { h = +n[0]; min = +n[1]; }
+  else return null;
+  if (/오후|pm/i.test(t) && h < 12) h += 12;
+  if (/오전|am/i.test(t) && h === 12) h = 0;
+  return h <= 23 && min <= 59 ? `${C.pad(h)}:${C.pad(min)}` : null;
+}
+export const showDate = ymd => ymd.replace(/-/g, '. ') + '.';
 
 /* ---------- the chart ---------- */
 export function chart(P) {
