@@ -1,0 +1,38 @@
+/* 코롱이 사주: warm paper, colored element tiles */
+:root{--sky:#f7ecdc;--sky-2:#fdf8f0}
+.status-top{margin:0 0 6px;min-height:1.6em}
+.card h3{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.15rem;color:var(--navy)}
+.card h3.sub{margin-top:16px}
+.row.end{justify-content:flex-end}
+.row.center,.center{justify-content:center;text-align:center}
+.fields label.check{flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink);padding-top:1.2em}
+.fields label.check input{width:auto;min-height:0}
+
+/* today */
+.today .rel{margin:0 0 6px;font-family:var(--display);color:var(--blush);font-size:1rem}
+.today .big{font-size:1.12rem;line-height:1.6;margin:0 0 12px}
+.todayrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding:.55em 0 .1em}
+.todayrow span{color:var(--ink-soft);font-size:.9rem;white-space:nowrap}
+.todayrow b{font-family:var(--display);font-weight:400;color:var(--navy);text-align:right}
+.colorchip::before{content:'';display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-.1em;border:1px solid var(--line)}
+
+/* the four pillars, read right to left like a 사주 chart: 시 일 월 년 */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pl small{color:var(--ink-soft);font-family:var(--display)}
+.pl b{width:100%;max-width:64px;aspect-ratio:1;display:grid;place-items:center;border-radius:14px;font-size:1.7rem;font-weight:400;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pl span{font-family:var(--display);color:var(--navy)}
+.pl.empty b{background:var(--line);color:var(--ink-soft);aspect-ratio:.5;font-size:1.2rem;text-shadow:none}
+.pl:nth-child(2) b{box-shadow:0 0 0 3px var(--navy) inset}
+
+/* five elements */
+.el{display:grid;grid-template-columns:2em 1fr 1.5em;align-items:center;gap:8px;margin:5px 0}
+.el span{font-family:var(--display);color:var(--navy)}
+.el i{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.el em{display:block;height:100%;border-radius:99px}
+.el b{font-family:var(--display);font-weight:400;text-align:right}
+.notes p{margin:.5em 0 0;font-size:.95rem;line-height:1.55}
+
+.locked{opacity:.75}
+.locked ul{margin:.2em 0 .4em;padding-left:1.2em;line-height:1.8}
+.soon{font-size:.75rem;background:var(--blush-soft);color:var(--navy);border-radius:999px;padding:.15em .6em;vertical-align:.15em}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코롱이 사주</title>
+<meta name="description" content="코롱이가 봐 주는 오늘의 운세와 사주">
+<meta name="theme-color" content="#f7ecdc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="코롱이 타임시트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="home" href="../kolong/" aria-label="코롱이 평원(홈)으로">‹ 평원</a>
+    <h1><img id="hdrImg" alt="">코롱이 사주</h1>
+    <span id="streak"></span>
+    <button class="chip" id="loginChip" type="button" hidden>로그인</button>
+    <button class="iconbtn" id="menuBtn" type="button" aria-label="설정 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <!-- the only screen -->
+  <div id="status" class="status-top" aria-live="polite"></div>
+  <section id="sajuView" aria-label="사주">
+    <div class="hello" aria-hidden="true"><img id="sajuBuddy" alt=""><p class="say" id="sajuSay"></p></div>
+
+    <div class="card" id="formCard" hidden>
+      <h3>태어난 날</h3>
+      <div class="fields">
+        <label>부를 이름 (선택)<input id="nameIn" maxlength="12" autocomplete="off" placeholder="예: 코롱이 친구"></label>
+        <label>생년월일 (양력)<input id="dateIn" type="date" min="1900-01-01"></label>
+        <div class="two">
+          <label>태어난 시각<input id="timeIn" type="time"></label>
+          <label class="check"><input type="checkbox" id="noTime"> 시각 모름</label>
+        </div>
+      </div>
+      <p class="muted">생년월일은 이 기기와 내 구글 드라이브에만 저장돼요. 음력 생일은 다음 판에서 받을게요.</p>
+      <div class="row end"><button class="btn plain small" id="cancelBtn" type="button">취소</button><button class="btn" id="saveBtn" type="button">사주 보기</button></div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="card today">
+        <h3 id="todayTitle"></h3>
+        <p class="rel" id="todayRel"></p>
+        <p class="big" id="todaySay"></p>
+        <div class="todayrow"><span>오늘 해 볼 것</span><b id="todayTip"></b></div>
+        <div class="todayrow"><span>오늘의 색</span><b class="colorchip" id="todayColor"></b></div>
+      </div>
+      <div class="card">
+        <h3>내 사주 네 기둥</h3>
+        <p class="muted" id="who"></p>
+        <div class="pillars" id="pillars"></div>
+        <h3 class="sub">오행</h3>
+        <div id="elements"></div>
+        <div class="notes" id="elementNotes"></div>
+      </div>
+      <div class="card">
+        <h3 id="dmTitle"></h3>
+        <p id="dmSay"></p>
+      </div>
+      <div class="card locked">
+        <h3>더 보기 <span class="soon">유료 예정</span></h3>
+        <ul><li>둘이 보는 궁합</li><li>올해 운세</li><li>달마다 운세</li><li>자세한 풀이</li></ul>
+        <p class="muted">아직 준비 중이에요. 열리면 여기서 알려 줄게요.</p>
+      </div>
+      <p class="muted center" id="disclaimer"></p>
+      <div class="row center"><button class="btn plain small" id="editBtn" type="button">생일 고치기</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="veil" id="settings" hidden>
+  <div class="sheet" role="dialog" aria-label="설정">
+    <h3>설정</h3>
+    <p id="acctLine"></p>
+    <div class="acts" id="acctActs"></div>
+    <div class="confirm" id="logoutConfirm" hidden>
+      <p id="logoutMsg"></p>
+      <button class="btn small danger" id="logoutYes" type="button">로그아웃</button>
+      <button class="btn small plain" id="logoutNo" type="button">취소</button>
+    </div>
+    <p class="muted">기록은 내 구글 드라이브 <b>코롱이 사주</b> 폴더에 저장돼요. 생년월일은 다른 사람이 볼 수 없어요.</p>
+    <p><a href="../kolong/">코롱이 평원(홈)</a> · <a href="../kolong-diary/">코롱이 노트</a> · <a href="../kolong-walk/">산책</a> · <a href="../kolong-timesheet/">타임시트</a> · <a href="../kolong-meditation/">명상</a></p>
+    <div class="acts"><button class="btn plain small" id="closeSettings" type="button">닫기</button></div>
+  </div>
+</div>
+
+<div id="gate" hidden>
+  <img id="gateImg" alt="코롱이">
+  <h1>코롱이 사주</h1>
+  <p>코롱이가 오늘 운세랑 내 사주를 봐 줘요.<br>기록은 내 구글 드라이브에만 저장되고, 다른 사람은 볼 수 없어요.</p>
+  <p class="warn" id="inapp" hidden>카카오톡이나 인스타그램 안에서는 구글 로그인이 막혀요. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>(크롬·사파리)를 눌러 주세요.</p>
+  <button class="gbtn" id="loginBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>구글로 시작하기</button>
+  <p class="muted" id="gateErr" hidden></p>
+  <button class="linkbtn" id="skipLogin" type="button">로그인 없이 이 기기에서만 쓰기</button>
+</div>
+
+<div id="toast" hidden></div>
+
+</body>
+</html>
