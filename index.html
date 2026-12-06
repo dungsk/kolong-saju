@@ -50,20 +50,27 @@
         </div>
         <span class="label">성별 (10년 흐름인 대운에 써요)</span>
         <div class="seg" id="sexSeg" role="group" aria-label="성별"><button type="button" data-v="f">여자</button><button type="button" data-v="m">남자</button><button type="button" data-v="">안 적을래요</button></div>
-        <label class="check"><input type="checkbox" id="fixIn"> 서울 기준 시각으로 30분 당겨서 보기</label>
+        <label class="check"><input type="checkbox" id="fixIn"> 일주와 시주에만 서울 기준 30분 보정</label>
       </div>
-      <p class="muted">한국 표준시는 서울보다 30분쯤 빨라요. 이 보정을 쓰는 만세력도 있고 안 쓰는 곳도 있어요. 밤 11시~자정 사이 출생은 그날로 봐요. 생일은 이 기기와 내 구글 드라이브에만 저장돼요.</p>
-      <div class="row end"><button class="btn plain small" id="delBtn" type="button" hidden>이 사람 지우기</button><button class="btn plain small" id="cancelBtn" type="button">취소</button><button class="btn" id="saveBtn" type="button">사주 보기</button></div>
+      <p class="muted">출생 시각은 한국 표준시(UTC+9)로 받아요. 30분 보정을 켜면 일주와 시주만 당긴 시각으로 읽어요. 자정에 날짜가 바뀌어요. 생일은 이 기기와 내 구글 드라이브에만 저장돼요.</p>
+      <div class="row end"><button class="btn plain small" id="sampleBtn" type="button" hidden>예시로 먼저 보기</button><button class="btn plain small" id="delBtn" type="button" hidden>이 사람 지우기</button><button class="btn plain small" id="cancelBtn" type="button">취소</button><button class="btn" id="saveBtn" type="button">사주 보기</button></div>
     </div>
 
     <div id="result" hidden>
+      <div class="samplebar" id="sampleBar" hidden><p id="sampleNote"></p><button class="btn small" id="sampleExit" type="button">내 생일 넣기</button></div>
       <div class="people" id="people"></div>
       <div class="seg tabs" id="tabs" role="group" aria-label="보기"><button type="button" data-v="luck">운세</button><button type="button" data-v="me">나는 어떤 사람</button><button type="button" data-v="match">궁합</button></div>
 
       <div id="luckTab">
-        <article class="card today" id="todayCard"></article>
-        <section class="card" id="daeCard"></section>
-        <div id="periods"></div>
+        <div class="seg luckseg" id="luckSeg" role="group" aria-label="기간"><button type="button" data-v="today">오늘</button><button type="button" data-v="month">이번 달</button><button type="button" data-v="year">올해</button><button type="button" data-v="dae">10년 흐름</button></div>
+        <div id="luck-today">
+          <article class="card today" id="todayCard"></article>
+          <article class="card todo" id="todoCard"></article>
+          <div id="todayAreas"></div>
+        </div>
+        <div id="luck-month" hidden><div id="monthHead"></div><div id="monthAreas"></div></div>
+        <div id="luck-year" hidden><div id="yearHead"></div><div id="yearAreas"></div></div>
+        <div id="luck-dae" hidden><section class="card" id="daeCard"></section><div id="daeHead"></div></div>
         <div class="card locked">
           <h3>더 보기 <span class="soon">유료 예정</span></h3>
           <ul id="lockedList"></ul>

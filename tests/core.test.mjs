@@ -94,3 +94,9 @@ test('strength and the helpful element', () => {
   assert.equal(s.level, 2);
   assert.equal(C.ELEMENTS[s.yong], '수');
 });
+
+test('hours to the nearest 절기', () => {
+  assert.ok(C.termGapHours({ y: 2024, m: 2, d: 4, h: 17, min: 0 }) < 1);   // 입춘 2024-02-04 17:27
+  assert.ok(C.termGapHours({ y: 2024, m: 2, d: 4, h: 17, min: 0 }) > 0);
+  assert.ok(C.termGapHours({ y: 2024, m: 6, d: 20, h: 12 }) > 300);       // between 망종 and 소서
+});

@@ -1,0 +1,26 @@
+/* Developer notes (?dev=1 only; same file in every Korong repo). Loaded by js/devnotes.js, uses the app's colors when it has them. */
+.devnotes{margin:14px 0;padding:14px;border:2px dashed var(--line,#d6dbe6);border-radius:16px;background:#fff;font-size:.9rem;color:var(--ink,#2a3550);min-width:0}
+.devnotes h4{margin:0;font-size:1rem}
+.dn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dn-all{display:flex;align-items:center;gap:4px;font-size:.85rem;white-space:nowrap}
+.dn-msg{margin:6px 0;min-height:1.2em;font-size:.82rem;color:#b03a2e}
+.dn-msg:empty{margin:0;min-height:0}
+.dn-new,.dn-edit{display:grid;gap:6px;margin:8px 0}
+.dn-input{width:100%;box-sizing:border-box;font:inherit;padding:.45em .6em;border:1px solid var(--line,#d6dbe6);border-radius:10px;resize:vertical}
+.dn-new .dn-btn{justify-self:end}
+.dn-list,.dn-replies{list-style:none;margin:0;padding:0}
+.dn-note{padding:10px 0;border-top:1px solid var(--line,#d6dbe6)}
+.dn-note[data-status="done"] > .dn-text{color:var(--ink-soft,#66708a)}
+.dn-text{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.dn-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--ink-soft,#66708a)}
+.dn-status{font:inherit;font-size:.8rem;padding:.15em .3em;border-radius:8px;border:1px solid var(--line,#d6dbe6);background:#fff}
+.dn-acts{display:flex;gap:10px;flex-wrap:wrap}
+.dn-replies{margin:6px 0 0 14px;padding-left:10px;border-left:2px solid var(--line,#d6dbe6)}
+.dn-reply{padding:4px 0}
+.dn-reply .dn-text{margin:2px 0}
+.dn-link{font:inherit;font-size:.8rem;background:none;border:0;padding:.2em 0;color:var(--navy,#1d2a48);text-decoration:underline;cursor:pointer}
+.dn-btn{font:inherit;font-size:.82rem;padding:.35em .8em;border-radius:999px;border:1px solid var(--line,#d6dbe6);background:#fff;color:var(--ink,#2a3550);cursor:pointer}
+.dn-btn.main{background:var(--navy,#1d2a48);border-color:var(--navy,#1d2a48);color:#fff}
+.dn-empty{margin:8px 0;color:var(--ink-soft,#66708a)}
+.dn-io{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#d6dbe6)}
+.dn-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
