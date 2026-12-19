@@ -85,8 +85,9 @@ export async function startShell(app) {
   const hide = () => { if (app.onHide) app.onHide(); persistNow(); };
   addEventListener('online', () => { renderStatus(); sync(false); });
   addEventListener('offline', renderStatus);
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener('visibilitychange', async () => {
     if (document.hidden) return hide();
+    await persistNow(); // takes in what another tab wrote meanwhile
     renderAll(); sync(false); // reopened on a later day: "today" moves on
   });
   addEventListener('pagehide', hide);
