@@ -1,6 +1,6 @@
 /* 코롱이 사주: cool paper and navy ink, element tiles in 오방색, one red seal on the day master.
    The one loud thing is the chart of eight letters; everything else stays quiet. */
-:root{--body:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--hand:'Gaegu','Jua',sans-serif;--sky:#e9edf4;--sky-2:#f6f7fa;--navy:#1d2a48;--ink:#2a3550;--ink-soft:#66708a;--seal:#c0392b;--seal-soft:#f8e7e4;--hanja:'Noto Serif KR','Batang',serif}
+:root{--body:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;--hand:var(--body);--sky:#e9edf4;--sky-2:#f6f7fa;--navy:#1d2a48;--ink:#2a3550;--ink-soft:#66708a;--seal:#c0392b;--seal-soft:#f8e7e4;--hanja:'Noto Serif KR','Batang',serif}
 .hello .say{font-family:var(--hand);font-size:1.22rem;line-height:1.35;letter-spacing:-.01em}
 @media (prefers-reduced-motion:no-preference){
   #sajuBuddy[data-motion="hop"]{animation:saju-buddy-hop .55s ease-out}
@@ -10,8 +10,8 @@
 @keyframes saju-buddy-nod{40%{transform:rotate(-6deg)}70%{transform:rotate(2deg)}}
 .card p,.parts b{letter-spacing:-.01em}
 .status-top{margin:0 0 6px;min-height:1.6em}
-.card h3{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.card h4{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:.95rem}
+.card h3{margin:0 0 8px;font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--navy);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h4{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:.95rem}
 .card p{line-height:1.65}
 .row.end{justify-content:flex-end}
 .row.center,.center{justify-content:center;text-align:center}
@@ -32,7 +32,7 @@
 .person[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .person.add{border-style:dashed;color:var(--ink-soft)}
 .tabs{background:#fff;border:1px solid var(--line);margin-bottom:12px}
-.tabs button{font-family:var(--display);font-size:1.02rem;padding:.55em .7em}
+.tabs button{font-family:var(--display);font-weight:700;font-size:1.02rem;padding:.55em .7em}
 .tabs button[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:none}
 
 /* energy meter: five small stones */
@@ -58,12 +58,12 @@
 .lucky{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.95rem}
 .lucky i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);flex:none}
 .tryline{margin:10px 0 0}
-.tryline b{font-family:var(--display);font-weight:400;color:var(--navy);margin-right:8px}
+.tryline b{font-family:var(--display);font-weight:700;color:var(--navy);margin-right:8px}
 
 /* 궁합: the score is the one big thing on this card */
 .match .score{display:flex;align-items:baseline;gap:4px;margin:4px 0 2px;color:var(--seal)}
-.match .score b{font-family:var(--display);font-weight:400;font-size:3.4rem;line-height:1}
-.match .score span{font-family:var(--display);font-size:1.2rem}
+.match .score b{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1}
+.match .score span{font-family:var(--display);font-weight:700;font-size:1.2rem}
 #matchPick .person{font-size:.88rem}
 
 /* the life graph: one bar per ten years */
@@ -79,21 +79,21 @@
 .eight{background:#fff}
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
 .pl{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0 6px;border-radius:18px}
-.pl small{font-family:var(--display);color:var(--ink-soft)}
+.pl small{font-family:var(--display);font-weight:700;color:var(--ink-soft)}
 .pl em{font-style:normal;font-size:.78rem;color:var(--ink-soft);min-height:1.2em}
 .pl .tile{width:100%;max-width:68px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:var(--c);
   font-family:var(--hanja);font-weight:700;font-size:2rem;color:#fff;line-height:1}
-.pl span{font-family:var(--display);color:var(--navy)}
-.pl.empty .tile{background:var(--sky);color:var(--ink-soft);font-family:var(--display);font-size:1.3rem}
+.pl span{font-family:var(--display);font-weight:700;color:var(--navy)}
+.pl.empty .tile{background:var(--sky);color:var(--ink-soft);font-family:var(--display);font-weight:700;font-size:1.3rem}
 .pl.me{background:var(--seal-soft)}
 .pl.me .tile:first-of-type{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--seal)}
-.pl.me em:first-of-type{color:var(--seal);font-family:var(--display);font-size:.9rem}
+.pl.me em:first-of-type{color:var(--seal);font-family:var(--display);font-weight:700;font-size:.9rem}
 .els{display:grid;gap:4px}
 .el{display:grid;grid-template-columns:2em 1fr 1.5em;align-items:center;gap:8px}
-.el span{font-family:var(--display);color:var(--navy)}
+.el span{font-family:var(--display);font-weight:700;color:var(--navy)}
 .el i{height:10px;background:var(--sky);border-radius:99px;overflow:hidden}
 .el em{display:block;height:100%;border-radius:99px}
-.el b{font-family:var(--display);font-weight:400;text-align:right}
+.el b{font-family:var(--display);font-weight:700;text-align:right}
 
 /* traits: plain sections under the chart, not more boxes */
 .trait{background:none;border:0;box-shadow:none;border-radius:0;padding:16px 4px;border-top:1px solid var(--line)}
@@ -110,7 +110,7 @@
 .luckseg button[aria-pressed="true"]{background:var(--seal);color:#fff;box-shadow:none}
 #luckTab .card{margin:0 0 14px}
 /* each area has its own color (--a): a glyph badge, a thin left rule, the meter; the verdict comes first, the reasoning folds */
-.glyph{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--a);color:#fff;font-family:var(--display);font-size:1rem;line-height:1}
+.glyph{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--a);color:#fff;font-family:var(--display);font-weight:700;font-size:1rem;line-height:1}
 .luck{border-left:4px solid var(--a)}
 .luckhead{display:flex;align-items:center;gap:10px}
 .luck .luckhead h3{flex:1;min-width:0;margin:0;font-size:1.05rem}
@@ -124,7 +124,7 @@
 .unfold{margin-top:10px}
 .unfold summary{cursor:pointer;width:max-content;font-size:.9rem;color:var(--ink-soft);padding:.2em 0}
 .steps{margin:8px 0 0;display:grid;gap:4px}
-.steps dt{width:max-content;margin-top:8px;padding:.05em .6em;border-radius:999px;font-family:var(--display);font-size:.82rem;background:var(--sky);color:var(--navy)}
+.steps dt{width:max-content;margin-top:8px;padding:.05em .6em;border-radius:999px;font-family:var(--display);font-weight:700;font-size:.82rem;background:var(--sky);color:var(--navy)}
 .steps dt.step-predict{background:var(--seal-soft);color:var(--seal)}
 .steps dt.step-todo{background:#e7f2ee;color:#1f6b57}
 .steps dd{margin:0;line-height:1.75;font-size:.95rem}
@@ -133,7 +133,7 @@
 .chain li{position:relative;display:grid;grid-template-columns:22px auto 1fr;align-items:start;gap:4px 8px;padding:0 0 10px}
 .chain li:not(:last-child)::before{content:'';position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
 .chain .num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:700;background:#fff;border:2px solid var(--a);color:var(--a);line-height:1}
-.chain b{font-family:var(--display);font-weight:400;font-size:.9rem;color:var(--navy);padding-top:2px;white-space:nowrap}
+.chain b{font-family:var(--display);font-weight:700;font-size:.9rem;color:var(--navy);padding-top:2px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .chip-v{font-size:.8rem;line-height:1.3;padding:.2em .55em;border-radius:8px;background:var(--sky-2);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere}
 .chip-v small{color:var(--ink-soft);font-size:.72rem}
@@ -163,7 +163,7 @@
 
 /* ?dev=1 only: the values behind the reading; tables scroll inside the panel, never the page */
 .devpanel{font-size:.85rem}
-.devpanel summary{cursor:pointer;font-family:var(--display);color:var(--navy)}
+.devpanel summary{cursor:pointer;font-family:var(--display);font-weight:700;color:var(--navy)}
 .devpanel h4{margin:14px 0 4px;color:var(--navy)}
 .devpanel p{margin:8px 0 2px;color:var(--ink-soft)}
 .devpanel ul{margin:0;padding-left:1.1em;line-height:1.55}
