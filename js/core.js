@@ -743,3 +743,23 @@ export function unpackPicks(s, sizes) {
   const p = (String(s).match(/.{3}/g) || []).map(x => [Number(x[0]), parseInt(x[1], 36), Number(x[2])]);
   return String(s).length === 30 && p.every(([a, q, v]) => q < sizes[a] && (v === 0 || v === 1)) && [0, 1, 2].every(a => p.filter(x => x[0] === a).length === 3) && new Set(p.map(x => x[0] + '.' + x[1])).size === 10 ? p : null;
 }
+
+/* ---------- 사주 무인도 ---------- */
+// stats: five powers a person. lib: which power each solo / duo event asks for. Two hearts each; a day asks about two in three of those left.
+// days[d] = [{ i (event), stat, a, b?, good, left (hearts of the one hurt), out? }], rank = the last one first
+export function island(stats, rnd, lib) {
+  const hearts = stats.map(() => 2), gone = [], days = [], any = n => Math.floor(rnd() * n), used = { solo: new Set(), duo: new Set() };
+  const draw = kind => { const all = lib[kind].map((_, i) => i); let free = all.filter(i => !used[kind].has(i)); if (!free.length) { used[kind].clear(); free = all; } const i = free[any(free.length)]; used[kind].add(i); return i; };
+  const alive = () => hearts.map((h, i) => (h > 0 ? i : -1)).filter(i => i >= 0);
+  while (alive().length > 1) {
+    const day = [], line = alive(); for (let i = line.length - 1; i > 0; i--) { const j = any(i + 1); [line[i], line[j]] = [line[j], line[i]]; }
+    for (const a of line.slice(0, Math.max(2, Math.ceil(line.length * 2 / 3)))) {
+      const left = alive(); if (left.length < 2) break; if (hearts[a] < 1) continue; let hurt = -1, e;
+      if (rnd() < .4 || left.length === 2) { const i = draw('duo'), stat = lib.duo[i], rest = left.filter(x => x !== a), b = rest[any(rest.length)], chance = Math.max(.12, Math.min(.88, .5 + (stats[a][stat] - stats[b][stat]) / 130)), win = rnd() < chance; e = { i, stat, a: win ? a : b, b: win ? b : a, good: true }; hurt = e.b; }
+      else { const i = draw('solo'), stat = lib.solo[i], good = rnd() < .2 + stats[a][stat] / 160; e = { i, stat, a, good }; if (!good) hurt = a; }
+      if (hurt >= 0) { e.left = --hearts[hurt]; if (!e.left) { e.out = hurt; gone.unshift(hurt); } } day.push(e);
+    }
+    days.push(day);
+  }
+  return { days, rank: [alive()[0], ...gone] };
+}

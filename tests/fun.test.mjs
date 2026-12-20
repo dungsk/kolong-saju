@@ -1,9 +1,10 @@
 // The sums behind the pages made for fun: card.html, next.html, balance.html
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { saju, cardOf, fight, packPillars, unpackPillars, TIERS, yearStory, balanceType, packPicks, unpackPicks } from '../js/core.js';
+import { saju, cardOf, fight, packPillars, unpackPillars, TIERS, yearStory, balanceType, packPicks, unpackPicks, island } from '../js/core.js';
 import { ODDS } from '../js/odds.js';
 import * as T from '../js/fun-texts.js';
+import { SOLO, DUO } from '../js/island-texts.js';
 import { ASK, KIND, KNOW, HIT, MISS } from '../js/balance-texts.js';
 
 const people = [[1995, 12, 29, 8], [1972, 4, 10, 3], [1990, 5, 12, null], [2001, 7, 7, 23], [1988, 2, 4, 0], [2012, 10, 31, 12]].map(([y, m, d, h]) => saju({ y, m, d, h, min: 30, sex: '' }));
@@ -49,4 +50,12 @@ test('ten answers survive the link, and a broken link is refused', () => {
 test('every question has two different sides short enough for a pan', () => {
   for (const q of ASK.flat()) { assert.equal(q.length, 2); assert.notEqual(q[0], q[1]); for (const s of q) assert.ok(s.length <= 24, s); }
   assert.equal(new Set(ASK.flat(2)).size, ASK.flat(2).length); assert.equal(KNOW.length, 11); assert.equal(HIT.length, 5); assert.equal(MISS.length, 5);
+});
+const LIB = { solo: SOLO.map(x => x[0]), duo: DUO.map(x => x[0]) }, dice = seed => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+test('the island: everybody goes home once, one stays, and it ends soon', () => {
+  let lines = 0; for (let k = 1; k <= 300; k++) { const S = island(people.map(P => cardOf(P, ODDS).stats), dice(k * 977), LIB), outs = S.days.flat().filter(e => e.out !== undefined).map(e => e.out); assert.deepEqual([...S.rank].sort(), [0, 1, 2, 3, 4, 5]); assert.equal(outs.length, 5); assert.deepEqual([...outs].reverse(), S.rank.slice(1)); lines += S.days.flat().length; for (const e of S.days.flat()) if (e.b !== undefined) assert.notEqual(e.a, e.b); }
+  assert.ok(lines / 300 > 12 && lines / 300 < 26, `${lines / 300} lines`);
+});
+test('strong powers help on the island but do not decide it', () => {
+  let n = 0; for (let k = 1; k <= 1000; k++) if (island([[90, 90, 90, 90, 90], ...Array(5).fill([40, 40, 40, 40, 40])], dice(k * 977), LIB).rank[0] === 0) n++; assert.ok(n > 350 && n < 850, `${n} of 1000`);
 });
