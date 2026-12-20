@@ -1,7 +1,7 @@
 // Network first for our own files, the cached copy when offline.
 // Google sign-in and Drive calls go to other origins and are not touched.
-const CACHE = 'kolong-saju-v17';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
+const CACHE = 'kolong-saju-v18';
+const SHELL = ['./', 'index.html', 'test.html', 'card.html', 'next.html', 'balance.html', 'css/fun.css', 'js/play.js', 'js/card.js', 'js/card-art.js', 'js/posters.js', 'js/next.js', 'js/balance.js', 'js/balance-texts.js', 'js/fun-texts.js', 'js/odds.js', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
   'js/app.js', 'js/config.js', 'js/core.js', 'js/ui.js', 'js/store.js', 'js/drive.js', 'js/shell.js', 'js/bones.js', 'js/texts.js', 'js/reading.js', 'js/dev.js', 'js/devnotes-core.js', 'js/devnotes.js', 'js/saju.js',
   ...['front', 'main', 'main-hearts', 'love', 'curious', 'tired', 'lying', 'default', 'surprised'].map(n => `sprites/${n}.webp`),
   'icon-180.png', 'icon-192.png', 'icon-512.png'];

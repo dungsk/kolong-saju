@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>사주 카드 뽑기</title>
+<meta name="description" content="생일을 넣으면 내 사주가 카드로 나와요. 23만 개 사주를 다 세어서 매긴 진짜 희귀도예요">
+<link rel="canonical" href="https://dungsk.github.io/kolong-saju/card.html">
+<meta property="og:title" content="사주 카드 뽑기"><meta property="og:description" content="내 사주는 전설일까 국민일까? 뽑아서 친구 카드랑 붙어요"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-saju/card.html"><meta property="og:image" content="https://dungsk.github.io/kolong-saju/img/card-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c93a2b">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/fun.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/card.js"></script>
+</head>
+<body class="card" data-id="card">
+<main id="start" tabindex="-1">
+<p class="bar"><a href="../kolong/">‹ 평원</a><a href="test.html">다른 테스트</a></p>
+<h1>사주 카드<br>뽑기</h1>
+<p id="dare" hidden></p>
+<div id="fan" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+<form id="who" novalidate></form>
+<p class="small">생일은 이 기기에만 남아요.</p>
+<button type="button" id="book" class="line" hidden>내 도감</button>
+</main>
+
+<main id="open" tabindex="-1" hidden>
+<p id="hint" role="status"></p>
+<button type="button" id="pack" aria-label="카드 봉지 뜯기"><span id="lid"></span><span id="bag"><b>사주<br>카드</b><small>한 장 들어 있음</small></span></button>
+<button type="button" id="flip" aria-label="카드 뒤집기" hidden><i id="glow"></i><canvas id="backside"></canvas><canvas id="front"></canvas></button>
+<div id="bits" aria-hidden="true"></div>
+</main>
+
+<main id="mine" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="again">‹ 처음</button><button type="button" id="book2">내 도감</button></p>
+<div id="stage"><canvas id="card" role="img"></canvas></div>
+<p id="rare"></p>
+<button type="button" id="send" class="big">내 카드 자랑하기</button>
+<button type="button" id="vsBtn" class="big dark">친구 카드랑 붙기</button>
+<section id="roast"></section>
+<details><summary>이 숫자는 어떻게 나왔나</summary>
+<p>1960년부터 2012년까지 모든 날, 하루 열두 시각의 사주 23만 2,308개를 다 뽑아서 세었어요. 능력치는 그 사이에서 내가 몇 번째인지예요. 희귀도는 여덟 글자가 얼마나 쏠렸는지와 특기가 몇 개인지로 매겨요.</p>
+<p>고집은 비겁, 입담은 식상, 지갑은 재성, 책임감은 관성, 생각은 인성이에요. 제대로 된 풀이는 <a href="./">코롱이 사주</a>에 있어요. 재미로 보는 거예요.</p>
+<p>친구에게 보내는 링크에는 이름과 사주 여덟 글자가 들어가요. 생일은 안 적지만 여덟 글자로 짐작할 수는 있어요.</p></details>
+</main>
+
+<main id="fight" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="leave">‹ 내 카드</button></p>
+<form id="rival" novalidate hidden></form>
+<div id="ring" hidden>
+<div id="duel"><canvas id="ca"></canvas><b id="vs">대</b><canvas id="cb"></canvas></div>
+<p id="scoreline" role="status"></p><ol id="rounds"></ol>
+<section id="end" hidden><h2 id="endT"></h2><p id="endS"></p><div id="fit"><b id="fitN"></b><span id="fitS"></span></div>
+<button type="button" id="sendFight" class="big">결과 보내기</button><button type="button" id="next" class="big dark">다른 친구 데려오기</button></section>
+</div>
+</main>
+
+<main id="album" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="shut">‹ 닫기</button></p>
+<h2 id="albumT"></h2><p>친구랑 붙으면 그 친구 카드가 여기 꽂혀요. 사주 카드는 모두 60장이에요.</p><ol id="slots"></ol>
+</main>
+</body>
+</html>

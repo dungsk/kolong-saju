@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>밸런스 저울</title>
+<meta name="description" content="둘 중 하나만 고르는 열 문제. 친구가 내 답을 몇 개나 맞히는지도 볼 수 있어요">
+<link rel="canonical" href="https://dungsk.github.io/kolong-saju/balance.html">
+<meta property="og:title" content="밸런스 저울"><meta property="og:description" content="내가 뭘 골랐는지 맞혀 봐. 열 개 다 맞히면 진짜 친구"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-saju/balance.html"><meta property="og:image" content="https://dungsk.github.io/kolong-saju/img/balance-og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd54a">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/fun.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/balance.js"></script>
+</head>
+<body class="balance">
+<main id="start" tabindex="-1">
+<p class="bar"><a href="../kolong/">‹ 평원</a><a href="test.html">다른 테스트</a></p>
+<h1 id="title">밸런스<br>저울</h1>
+<p id="lead">둘 중 하나만. 열 문제면 끝나요.</p>
+<form id="who" novalidate><label><span>이름</span><input id="name" maxlength="8" autocomplete="off" placeholder="나"></label><button class="big" id="go">저울에 올리기</button></form>
+<p class="small">어느 쪽을 몇 명이 골랐는지 세려고 답만 이름 없이 세요.</p>
+</main>
+
+<main id="play" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="quit">‹ 그만</button><b id="step"></b></p>
+<h2 id="ask" role="status"></h2>
+<div id="scale"><div id="beam"></div><img id="dog" src="sprites/main.webp" alt=""><button type="button" class="pan" id="p0"><span></span></button><button type="button" class="pan" id="p1"><span></span></button></div>
+<p id="say" role="status"></p>
+<ol id="dots" aria-hidden="true"></ol>
+</main>
+
+<main id="done" tabindex="-1" hidden>
+<p class="bar"><button type="button" id="again">‹ 처음</button><a href="test.html">다른 테스트</a></p>
+<div id="score" hidden><b id="num"></b><p id="know"></p></div>
+<canvas id="pic" role="img"></canvas>
+<button type="button" id="send" class="big">친구한테 내 답 맞혀 보라고 하기</button>
+<button type="button" id="brag" class="big" hidden>점수 보내기</button>
+<button type="button" id="mineToo" class="big dark" hidden>나도 문제 내기</button>
+<section id="roast"></section>
+</main>
+</body>
+</html>

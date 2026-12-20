@@ -684,3 +684,62 @@ const TERM_ROWS = [
   '09a8z1rv4c3avs94up6h6fh1q813y19n9nkb9gf5cv65feg1rzfzyt7hj21z',
 ];
 // END GENERATED SOLAR TERMS
+
+/* ---------- 사주 카드 (card.html, next.html): the same chart read as a character card ---------- */
+// how often a chart like this comes up is counted, not guessed: js/odds.js holds every day and every hour of 1960-2012 (tools/odds.mjs)
+export const ODDS_YEARS = [1960, 2012];
+export const comboOf = P => elementCount(P).sort((a, b) => b - a).join('') + shinsal(P).length; // how lopsided the letters are and how many stars there are
+export const TIERS = [['전설', 1], ['영웅', 7], ['희귀', 25], ['국민', 100]]; // up to this many in a hundred have a chart at least this rare
+export function cardOf(P, odds) {
+  const O = P.hour ? odds.full : odds.short, groups = godGroups(P), els = elementCount(P), S = strength(P);
+  const below = (list, v) => list.slice(0, v).reduce((a, b) => a + b, 0), stats = groups.map((v, j) => { const l = O.groups[j], at = Math.min(v, l.length - 1); return Math.round((below(l, at) + l[at] / 2) / O.n * 98) + 1; });
+  const same = O.combos[comboOf(P)] || 1, rarer = O.rarer.find(([c]) => c >= same)?.[1] ?? 100; // share of people whose combination is no more common than this one
+  const share = groups.map((v, j) => below(O.groups[j].slice().reverse(), Math.max(1, O.groups[j].length - v)) / O.n * 100); // how many in a hundred have at least this much
+  return { P, stem: P.day.stem, branch: P.day.branch, groups, els, stats, share, level: S.level, yong: S.yong, stars: shinsal(P).map(s => s.key), same: same / O.n * 1e3, rarer, tier: TIERS.findIndex(t => rarer <= t[1]),
+    top: stats.indexOf(Math.max(...stats)), low: stats.indexOf(Math.min(...stats)), none: els.map((c, e) => (c ? -1 : e)).filter(e => e >= 0), much: els.findIndex(c => c >= 4) };
+}
+// the pillars as four numbers, for a link. A birthday is never written into it
+export const packPillars = P => [P.year, P.month, P.day, P.hour].map(x => (x ? x.i : 'x')).join('.');
+export function unpackPillars(s) {
+  const v = String(s).split('.'); if (v.length !== 4 || !v.slice(0, 3).every(x => /^\d{1,2}$/.test(x) && +x < 60) || !(v[3] === 'x' || (/^\d{1,2}$/.test(v[3]) && +v[3] < 60))) return null;
+  return { year: pillar(+v[0]), month: pillar(+v[1]), day: pillar(+v[2]), hour: v[3] === 'x' ? null : pillar(+v[3]) };
+}
+// five rounds, one for each stat. The one whose element holds the other's down gets ten more; equals go to the rarer card, then to the older pillar
+export function fight(A, B) {
+  const edge = mod(stemEl(B.stem) - stemEl(A.stem), 5) === 2 ? 1 : mod(stemEl(A.stem) - stemEl(B.stem), 5) === 2 ? -1 : 0, tie = B.rarer - A.rarer || A.P.day.i - B.P.day.i || 1;
+  const rounds = A.stats.map((a, j) => { const d = a + (edge > 0 ? 10 : 0) - B.stats[j] - (edge < 0 ? 10 : 0); return { stat: j, a, b: B.stats[j], win: (d || tie) > 0 ? 'a' : 'b', close: Math.abs(d) < 12 }; }), wins = rounds.filter(r => r.win === 'a').length;
+  return { edge, rounds, wins, win: wins >= 3 ? 'a' : 'b' };
+}
+// the year ahead, month by month (the pillar that runs on the 15th of each month)
+export function yearAhead(P, y) {
+  const yong = strength(P).yong, months = Array.from({ length: 12 }, (_, i) => { const X = periodPillars(jdOf(y, i + 1, 15)).month, p = passing(P, X, yong); return { m: i + 1, pillar: X, god: p.god, godB: p.godB, energy: p.energy, yongHit: p.yongHit, clash: p.links.some(l => l.part === '지' && l.kind === '충'), bond: p.links.some(l => ['합', '육합'].includes(l.kind)) }; });
+  const score = x => x.energy * 2 + x.yongHit * 2 + (x.bond ? 1 : 0) - (x.clash ? 3 : 0), by = months.slice().sort((a, b) => score(b) - score(a) || a.m - b.m);
+  for (const x of months) x.score = score(x);
+  return { year: periodPillars(jdOf(y, 6, 15)).year, months, best: by[0].m, worst: by.at(-1).m };
+}
+// the ten years of a life when the luck is highest. null without sex
+export function prime(P, birth, sex) {
+  const D = daewoon(P, birth, sex); if (!D) return null; const yong = strength(P).yong;
+  const list = D.list.slice(0, 8).map(x => { const p = passing(P, x.pillar, yong); return { age: Math.round(x.age), score: p.energy * 2 + p.yongHit * 2 - (p.clash ? 2 : 0) }; });
+  return { list, best: list.reduce((a, b) => (b.score > a.score ? b : a)) };
+}
+// what the twelve texts are about: the half of the months with the better score is told as good news. A god already used
+// in the same mood gives way to the branch god; when both are used, same = the month it repeats. genre 0..4 = the group seen most
+export function yearStory(P, y) {
+  const Y = yearAhead(P, y), order = Y.months.slice().sort((a, b) => b.score - a.score || a.m - b.m), good = new Set(order.slice(0, 6).map(x => x.m)), used = new Map(), sum = [0, 0, 0, 0, 0];
+  for (const x of Y.months) { sum[x.god >> 1] += 2; sum[x.godB >> 1]++; }
+  const months = Y.months.map(x => {
+    const mood = good.has(x.m) ? 'good' : 'bad', free = [x.god, x.godB].find(g => !used.has(g + mood)), god = free ?? x.god, same = free === undefined ? used.get(god + mood) : 0;
+    if (!same) used.set(god + mood, x.m); return { ...x, mood, about: god, same };
+  });
+  return { ...Y, months, best: order[0].m, worst: order.at(-1).m, genre: sum.indexOf(Math.max(...sum)) };
+}
+
+/* ---------- 밸런스 저울 ---------- */
+// a pick is [axis 0..3, question, side 0|1]. Axis 3 is only for laughs. Three picks an axis, so there is never a tie
+export const balanceType = picks => [0, 1, 2].reduce((t, a) => t * 2 + (picks.filter(p => p[0] === a && p[2] === 1).length >= 2 ? 1 : 0), 0);
+export const packPicks = picks => picks.map(([a, q, s]) => `${a}${q.toString(36)}${s}`).join('');
+export function unpackPicks(s, sizes) {
+  const p = (String(s).match(/.{3}/g) || []).map(x => [Number(x[0]), parseInt(x[1], 36), Number(x[2])]);
+  return String(s).length === 30 && p.every(([a, q, v]) => q < sizes[a] && (v === 0 || v === 1)) && [0, 1, 2].every(a => p.filter(x => x[0] === a).length === 3) && new Set(p.map(x => x[0] + '.' + x[1])).size === 10 ? p : null;
+}
